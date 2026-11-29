@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Como funciona — LeilãoClaro',
+  title: 'Como funciona',
   description: 'Como comprar um imóvel da Caixa, passo a passo, em linguagem simples.',
 };
 

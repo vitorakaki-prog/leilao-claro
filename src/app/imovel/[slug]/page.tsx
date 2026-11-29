@@ -16,7 +16,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const i = imovelPorSlug(params.slug);
-  return i ? { title: `${i.titulo} — LeilãoClaro`, description: i.analise.veredito } : {};
+  return i ? { title: i.titulo, description: i.analise.veredito } : {};
 }
 
 const corBarra = (s: number) => (s >= 80 ? 'bg-green-600' : s >= 65 ? 'bg-green-400' : s >= 50 ? 'bg-yellow-400' : s >= 35 ? 'bg-orange-400' : 'bg-red-500');
