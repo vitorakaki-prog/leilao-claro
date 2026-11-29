@@ -38,7 +38,7 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
   return (
     <main className="min-h-screen bg-stone-100 pb-32">
       <div className="relative mx-auto h-80 max-w-3xl sm:mt-6 sm:overflow-hidden sm:rounded-3xl">
-        <FotoImovel fotos={i.fotos} titulo={i.titulo} indice={IMOVEIS.findIndex((x) => x.slug === i.slug)} />
+        <FotoImovel fotos={i.fotos} titulo={i.titulo} tipo={i.tipo} indice={IMOVEIS.findIndex((x) => x.slug === i.slug)} />
         <Link href="/" aria-label="Voltar para a lista" className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-sm">
           <ArrowLeft className="h-5 w-5" />
         </Link>
@@ -167,7 +167,7 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
         </p>
       </article>
 
-      <BarraInteresse slug={i.slug} titulo={i.titulo} lanceMaximo={a.financeiro.lanceMaximo} />
+      <BarraInteresse slug={i.slug} titulo={i.titulo} lanceMaximo={a.lanceRecomendado} />
     </main>
   );
 }

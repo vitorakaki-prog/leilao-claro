@@ -61,6 +61,8 @@ export interface ResultadoAnalise {
   veredito: string;
   travaAplicada: string | null;
   eliminatorias: string[];
+  /** Lance máximo a mostrar: nenhum quando há problema eliminatório. */
+  lanceRecomendado: number | null;
   confianca: Confianca;
   explicacaoConfianca: string;
   desconto: number;
@@ -141,7 +143,7 @@ export function analisar(e: EntradaAnalise, p: Premissas = PREMISSAS): Resultado
   // Veredito: semáforo + o que o preço permite + o módulo que mais puxa para baixo.
   let veredito: string;
   if (eliminatorias.length) {
-    veredito = `E — Não recomendado: ${eliminatorias.join('; ').toLowerCase()}.`;
+    veredito = `E — Não recomendado: ${eliminatorias.join('; ').toLowerCase()}. Esse problema pode fazer você perder o imóvel ou o dinheiro investido, então não vale dar lance, mesmo com desconto alto.`;
   } else {
     const lm = financeiro.lanceMaximo;
     const preco =
@@ -166,7 +168,8 @@ export function analisar(e: EntradaAnalise, p: Premissas = PREMISSAS): Resultado
 
   return {
     versaoPremissas: p.versao, scoreMedia, score, semaforo, rotulo: rotuloSemaforo(semaforo), veredito, travaAplicada,
-    eliminatorias, confianca, explicacaoConfianca: explicacao, desconto, modulos, avisos,
+    eliminatorias, lanceRecomendado: eliminatorias.length ? null : financeiro.lanceMaximo,
+    confianca, explicacaoConfianca: explicacao, desconto, modulos, avisos,
     financeiro, juridico, ocupacao, localizacao,
   };
 }

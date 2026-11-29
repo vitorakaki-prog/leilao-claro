@@ -1,4 +1,4 @@
-import { Home } from 'lucide-react';
+import { Ilustracao } from './Ilustracao';
 import type { Semaforo } from '@/engine/analisar';
 
 export const COR_SEMAFORO: Record<Semaforo, { fundo: string; texto: string; suave: string }> = {
@@ -26,18 +26,11 @@ export function SeloSemaforo({ letra, rotulo, tamanho = 'md' }: { letra: Semafor
   );
 }
 
-const TONS = ['from-stone-300 to-stone-400', 'from-slate-300 to-slate-400', 'from-zinc-300 to-zinc-400', 'from-neutral-300 to-neutral-400'];
-
-export function FotoImovel({ fotos, titulo, indice = 0, className = '' }: { fotos: string[]; titulo: string; indice?: number; className?: string }) {
+export function FotoImovel({ fotos, titulo, tipo, indice = 0, className = '' }: { fotos: string[]; titulo: string; tipo: 'Apartamento' | 'Casa'; indice?: number; className?: string }) {
   if (fotos[0])
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={fotos[0]} alt={titulo} className={`h-full w-full object-cover ${className}`} />;
-  return (
-    <div className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br ${TONS[indice % TONS.length]} ${className}`} role="img" aria-label={`${titulo} — foto em breve`}>
-      <Home className="h-10 w-10 text-white/80" strokeWidth={1.5} />
-      <span className="text-xs font-medium text-white/80">Foto em breve</span>
-    </div>
-  );
+  return <Ilustracao tipo={tipo} indice={indice} />;
 }
 
 export const reaisCurto = (v: number) =>

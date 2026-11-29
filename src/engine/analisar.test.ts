@@ -50,6 +50,8 @@ describe('regras de consolidação', () => {
     expect(r.score).toBe(0);
     expect(r.veredito).toContain('usucapião');
     expect(r.avisos[0].tipo).toBe('eliminatoria');
+    expect(r.lanceRecomendado).toBeNull();
+    expect(r.financeiro.lanceMaximo).not.toBeNull();
   });
 
   it('preço bom não sofre trava', () => {

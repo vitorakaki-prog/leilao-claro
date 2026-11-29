@@ -7,11 +7,11 @@ import { FotoImovel, SeloSemaforo, reaisCurto } from './ui';
 export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice: number }) {
   const a = imovel.analise;
   const e = imovel.entrada;
-  const lm = a.financeiro.lanceMaximo;
+  const lm = a.lanceRecomendado;
   return (
     <Link href={`/imovel/${imovel.slug}`} className="group block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-200/70 transition hover:shadow-md">
       <div className="relative h-56">
-        <FotoImovel fotos={imovel.fotos} titulo={imovel.titulo} indice={indice} />
+        <FotoImovel fotos={imovel.fotos} titulo={imovel.titulo} tipo={imovel.tipo} indice={indice} />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute left-3 top-3">
           <SeloSemaforo letra={a.semaforo} rotulo={a.rotulo.split(',')[0]} />
