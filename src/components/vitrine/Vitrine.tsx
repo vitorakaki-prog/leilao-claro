@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react';
 import type { ImovelAnalisado } from '@/data/imoveis';
 import { normalizarBairro } from '@/engine/localizacao';
 import { CardImovel } from './CardImovel';
+import { registrar } from '@/lib/analytics';
 
 type Filtro = { id: string; rotulo: string; aplica: (i: ImovelAnalisado) => boolean };
 
@@ -28,13 +29,16 @@ export function Vitrine({ imoveis }: { imoveis: ImovelAnalisado[] }) {
       .sort((a, b) => b.analise.score - a.analise.score);
   }, [imoveis, busca, ativos]);
 
-  const alternar = (id: string) => setAtivos((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
+  const alternar = (id: string) => {
+    registrar('filtro_tocado', { filtro: id, ligado: !ativos.includes(id) });
+    setAtivos((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
+  };
 
   return (
     <>
       <div className="flex items-center gap-2 rounded-full bg-white px-4 py-3 shadow-sm ring-1 ring-stone-200/70">
         <Search className="h-4 w-4 text-stone-400" />
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por bairro" className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400" />
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} onBlur={() => busca && registrar('busca_feita', { termo: busca, resultados: lista.length })} placeholder="Buscar por bairro" className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400" />
         {busca && <button onClick={() => setBusca('')} aria-label="Limpar busca"><X className="h-4 w-4 text-stone-400" /></button>}
       </div>
 

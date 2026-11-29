@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, Car, ChevronDown, ExternalLink, Ruler } from 'lucide-react';
+import { ArrowLeft, BedDouble, Building2, Car, ExternalLink, Ruler } from 'lucide-react';
 import { IMOVEIS, imovelPorSlug } from '@/data/imoveis';
 import { brl, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
 import { FotoImovel, SeloSemaforo } from '@/components/vitrine/ui';
 import { BarraInteresse } from '@/components/vitrine/TenhoInteresse';
-import { ContaCompleta } from '@/components/vitrine/ContaCompleta';
+import { AnaliseCompleta, ChecklistLance, RegistrarVisita, SecaoConta } from '@/components/vitrine/AnaliseCompleta';
 
 export function generateStaticParams() {
   return IMOVEIS.map((i) => ({ slug: i.slug }));
@@ -34,9 +34,16 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
   const e = i.entrada;
   const atencao = a.avisos.filter((x) => x.tipo !== 'positiva');
   const positivos = a.avisos.filter((x) => x.tipo === 'positiva');
+  const checklist = [
+    ...atencao.filter((x) => x.tipo === 'atencao').map((x) => x.acao),
+    'Leia o edital inteiro, principalmente as regras de pagamento e de despesas.',
+    'Confirme condomínio e IPTU atrasados com a administradora e a Prefeitura.',
+    'Visite o endereço e veja o estado do prédio e da rua.',
+  ].filter((v, n, arr) => arr.indexOf(v) === n);
 
   return (
     <main className="min-h-screen bg-stone-100 pb-32">
+      <RegistrarVisita slug={i.slug} semaforo={a.semaforo} />
       <div className="relative mx-auto h-80 max-w-3xl sm:mt-6 sm:overflow-hidden sm:rounded-3xl">
         <FotoImovel fotos={i.fotos} titulo={i.titulo} tipo={i.tipo} indice={IMOVEIS.findIndex((x) => x.slug === i.slug)} />
         <Link href="/" aria-label="Voltar para a lista" className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-sm">
@@ -117,25 +124,6 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
           </ul>
         </section>
 
-        {/* Atenção */}
-        {(atencao.length > 0 || positivos.length > 0) && (
-          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-            <h2 className="font-semibold">Pontos de atenção</h2>
-            <ul className="mt-3 space-y-4">
-              {[...atencao, ...positivos].map((x) => (
-                <li key={x.id} className="flex gap-3 text-sm">
-                  <span aria-hidden>{ICONE[x.tipo]}</span>
-                  <div>
-                    <p className="font-medium">{x.titulo}</p>
-                    <p className="text-xs text-stone-600">{x.motivo}</p>
-                    {x.tipo !== 'positiva' && <p className="mt-0.5 text-xs text-stone-900"><span className="font-medium">O que fazer:</span> {x.acao}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {/* Sobre */}
         {i.descricao && (
           <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
@@ -149,17 +137,31 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
           </section>
         )}
 
-        {/* Conta completa */}
-        <details className="group rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-          <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
-            Ver a conta completa
-            <ChevronDown className="h-5 w-5 transition group-open:rotate-180" />
-          </summary>
-          <p className="mt-1 text-xs text-stone-500">Cada custo, de onde saiu e o retorno em três cenários.</p>
-          <div className="mt-4">
-            <ContaCompleta a={a} />
+        {/* Só para quem entrou */}
+        <AnaliseCompleta slug={i.slug}>
+          <div className="space-y-4">
+            {/* Atenção */}
+            {(atencao.length > 0 || positivos.length > 0) && (
+              <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+                <h2 className="font-semibold">Pontos de atenção</h2>
+                <ul className="mt-3 space-y-4">
+                  {[...atencao, ...positivos].map((x) => (
+                    <li key={x.id} className="flex gap-3 text-sm">
+                      <span aria-hidden>{ICONE[x.tipo]}</span>
+                      <div>
+                        <p className="font-medium">{x.titulo}</p>
+                        <p className="text-xs text-stone-600">{x.motivo}</p>
+                        {x.tipo !== 'positiva' && <p className="mt-0.5 text-xs text-stone-900"><span className="font-medium">O que fazer:</span> {x.acao}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <SecaoConta a={a} slug={i.slug} />
+            <ChecklistLance slug={i.slug} itens={checklist} />
           </div>
-        </details>
+        </AnaliseCompleta>
 
         <p className="px-1 text-[11px] text-stone-400">
           Análise automática (premissas versão {a.versaoPremissas}). Não substitui a leitura do edital e da matrícula nem a orientação de um advogado.{' '}

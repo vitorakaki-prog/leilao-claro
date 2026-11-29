@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ResultadoAnalise } from '@/engine/analisar';
 import { brl, pct } from '@/engine/formatar';
 import type { Cenario, Origem } from '@/engine/tipos';
+import { registrar } from '@/lib/analytics';
 
 const ORIGEM: Record<Origem, string> = { confirmado: 'confirmado', informado: 'informado', estimado: 'estimado' };
 const COR_ORIGEM: Record<Origem, string> = { confirmado: 'bg-green-50 text-green-700', informado: 'bg-sky-50 text-sky-700', estimado: 'bg-stone-100 text-stone-600' };
@@ -14,7 +15,7 @@ const DESCRICAO: Record<Cenario, string> = {
   otimista: 'Venda por 105% da avaliação, custos como previsto, prazo mais curto.',
 };
 
-export function ContaCompleta({ a }: { a: ResultadoAnalise }) {
+export function ContaCompleta({ a, slug }: { a: ResultadoAnalise; slug?: string }) {
   const [cen, setCen] = useState<Cenario>('realista');
   const f = a.financeiro;
   const c = f.cenarios[cen];
@@ -22,7 +23,7 @@ export function ContaCompleta({ a }: { a: ResultadoAnalise }) {
     <div>
       <div className="grid grid-cols-3 gap-2 rounded-2xl bg-stone-100 p-1">
         {(Object.keys(NOMES) as Cenario[]).map((k) => (
-          <button key={k} onClick={() => setCen(k)} aria-pressed={cen === k} className={`rounded-xl px-2 py-2 text-center ${cen === k ? 'bg-white shadow-sm' : ''}`}>
+          <button key={k} onClick={() => { setCen(k); registrar('cenario_trocado', { imovel: slug, cenario: k }); }} aria-pressed={cen === k} className={`rounded-xl px-2 py-2 text-center ${cen === k ? 'bg-white shadow-sm' : ''}`}>
             <span className="block text-xs text-stone-500">{NOMES[k]}</span>
             <span className="block text-sm font-semibold">{pct(f.cenarios[k].roiAnual)} ao ano</span>
           </button>

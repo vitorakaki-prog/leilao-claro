@@ -1,22 +1,45 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { CheckCircle2, X } from 'lucide-react';
+import { registrar } from '@/lib/analytics';
+import { BotaoEntrar, useSessao } from '../auth';
 import { reaisCurto } from './ui';
 
 export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; titulo: string; lanceMaximo: number | null }) {
+  const sessao = useSessao();
   const [aberto, setAberto] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [dados, setDados] = useState({ nome: '', whatsapp: '', primeiraVez: '' });
-  const valido = dados.nome.trim().length > 1 && dados.whatsapp.replace(/\D/g, '').length >= 10 && dados.primeiraVez;
+  const precisaNome = !sessao.nome;
+  const valido = (!precisaNome || dados.nome.trim().length > 1) && dados.whatsapp.replace(/\D/g, '').length >= 10 && dados.primeiraVez;
+
+  function abrir() {
+    setAberto(true);
+    registrar('interesse_aberto', { imovel: slug });
+  }
 
   function enviar(e: React.FormEvent) {
     e.preventDefault();
     if (!valido) return;
-    // TODO: gravar o contato (definido na próxima etapa). Por enquanto, só confirma na tela.
-    console.info('interesse', { slug, ...dados });
+    // O contato fica registrado no PostHog (evento "interesse_enviado"), de onde sai a lista em planilha.
+    registrar('interesse_enviado', {
+      imovel: slug,
+      titulo,
+      nome: sessao.nome ?? dados.nome,
+      email: sessao.email,
+      whatsapp: dados.whatsapp,
+      primeira_vez: dados.primeiraVez,
+    });
     setEnviado(true);
   }
+
+  const botao = (
+    <button onClick={sessao.logado ? abrir : undefined} className="rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">
+      Tenho interesse
+    </button>
+  );
 
   return (
     <>
@@ -26,9 +49,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
             <p className="text-[11px] text-stone-500">Lance máximo recomendado</p>
             <p className="text-lg font-semibold text-stone-900">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
           </div>
-          <button onClick={() => setAberto(true)} className="rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">
-            Tenho interesse
-          </button>
+          {sessao.logado ? botao : <BotaoEntrar origem="tenho_interesse">{botao}</BotaoEntrar>}
         </div>
       </div>
 
@@ -47,11 +68,15 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
               </div>
             ) : (
               <form onSubmit={enviar} className="mt-4 space-y-4">
-                <p className="text-sm text-stone-600">Deixe seu contato e a gente te ajuda com a análise completa e o passo a passo da compra.</p>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-stone-600">Seu nome</span>
-                  <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} autoComplete="name" />
-                </label>
+                <p className="text-sm text-stone-600">
+                  {sessao.nome ? `${sessao.nome.split(' ')[0]}, deixe` : 'Deixe'} seu WhatsApp e a gente te ajuda com a análise completa e o passo a passo da compra.
+                </p>
+                {precisaNome && (
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-stone-600">Seu nome</span>
+                    <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} autoComplete="name" />
+                  </label>
+                )}
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-stone-600">WhatsApp com DDD</span>
                   <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" inputMode="tel" placeholder="(11) 99999-9999" value={dados.whatsapp} onChange={(e) => setDados({ ...dados, whatsapp: e.target.value })} autoComplete="tel" />
@@ -70,6 +95,9 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
                 <button type="submit" disabled={!valido} className="w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-40">
                   Receber análise completa e acompanhamento
                 </button>
+                <p className="text-center text-[11px] text-stone-500">
+                  Usamos seu contato só para falar sobre este imóvel. <Link href="/privacidade" className="underline">Aviso de privacidade</Link>
+                </p>
               </form>
             )}
           </div>

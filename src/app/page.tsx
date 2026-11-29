@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { imoveisAnalisados } from '@/data/imoveis';
 import { Vitrine } from '@/components/vitrine/Vitrine';
 import { Logo } from '@/components/Logo';
+import { MenuConta } from '@/components/auth';
 
 export default function Inicio() {
   const imoveis = imoveisAnalisados();
@@ -9,7 +10,10 @@ export default function Inicio() {
     <main className="mx-auto min-h-screen max-w-5xl bg-stone-100 px-4 pb-16 pt-5 sm:pt-8">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/como-funciona" className="rounded-full bg-white px-4 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-200/70">Como funciona</Link>
+        <div className="flex items-center gap-2">
+          <Link href="/como-funciona" className="rounded-full bg-white px-4 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-200/70">Como funciona</Link>
+          <MenuConta />
+        </div>
       </header>
 
       <section className="mt-6">
@@ -22,6 +26,10 @@ export default function Inicio() {
       <section className="mt-5">
         <Vitrine imoveis={imoveis} />
       </section>
+
+      <footer className="mt-10 text-center text-xs text-stone-500">
+        <Link href="/privacidade" className="underline">Aviso de privacidade</Link>
+      </footer>
     </main>
   );
 }
