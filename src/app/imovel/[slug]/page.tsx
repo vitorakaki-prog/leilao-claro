@@ -14,8 +14,8 @@ export function generateStaticParams() {
   return IMOVEIS.map((i) => ({ slug: i.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const i = imovelPorSlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const i = imovelPorSlug((await params).slug);
   return i ? { title: i.titulo, description: i.analise.veredito } : {};
 }
 
@@ -27,8 +27,8 @@ const semPrefixo = (v: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-export default function PaginaImovel({ params }: { params: { slug: string } }) {
-  const i = imovelPorSlug(params.slug);
+export default async function PaginaImovel({ params }: { params: Promise<{ slug: string }> }) {
+  const i = imovelPorSlug((await params).slug);
   if (!i) notFound();
   const a = i.analise;
   const e = i.entrada;
@@ -42,7 +42,7 @@ export default function PaginaImovel({ params }: { params: { slug: string } }) {
   ].filter((v, n, arr) => arr.indexOf(v) === n);
 
   return (
-    <main className="min-h-screen bg-stone-100 pb-32">
+    <main className="min-h-screen bg-stone-100 pb-40">
       <RegistrarVisita slug={i.slug} semaforo={a.semaforo} />
       <div className="relative mx-auto h-80 max-w-3xl sm:mt-6 sm:overflow-hidden sm:rounded-3xl">
         <FotoImovel fotos={i.fotos} titulo={i.titulo} tipo={i.tipo} indice={IMOVEIS.findIndex((x) => x.slug === i.slug)} />

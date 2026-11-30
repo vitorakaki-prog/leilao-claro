@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, Heart, X } from 'lucide-react';
 import { registrar } from '@/lib/analytics';
 import { BotaoEntrar, useSessao } from '../auth';
 import { reaisCurto } from './ui';
@@ -36,18 +36,19 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
   }
 
   const botao = (
-    <button onClick={sessao.logado ? abrir : undefined} className="rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">
+    <button onClick={sessao.logado ? abrir : undefined} className="flex shrink-0 items-center gap-2 rounded-2xl bg-stone-900 px-5 py-3.5 text-[15px] font-semibold text-white shadow-sm active:scale-[0.98]">
+      <Heart className="h-4 w-4" />
       Tenho interesse
     </button>
   );
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] text-stone-500">Lance máximo recomendado</p>
-            <p className="text-lg font-semibold text-stone-900">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
+      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-3xl bg-white p-3 pl-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-stone-200">
+          <div className="min-w-0">
+            <p className="text-[11px] leading-tight text-stone-500">Lance máximo recomendado</p>
+            <p className="truncate text-lg font-bold leading-tight text-stone-900">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
           </div>
           {sessao.logado ? botao : <BotaoEntrar origem="tenho_interesse">{botao}</BotaoEntrar>}
         </div>
