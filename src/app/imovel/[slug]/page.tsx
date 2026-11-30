@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, ExternalLink, Ruler } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
+import { ROTULO_CURTO } from '@/engine/analisar';
 import { brl, num, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
@@ -50,7 +51,7 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="absolute bottom-10 left-4">
-          <SeloSemaforo letra={a.semaforo} rotulo={a.rotulo.split(',')[0]} />
+          <SeloSemaforo letra={a.semaforo} rotulo={ROTULO_CURTO[a.semaforo]} />
         </div>
         {i.exemplo && <span className="absolute right-4 top-4 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">Imóvel de exemplo</span>}
       </div>

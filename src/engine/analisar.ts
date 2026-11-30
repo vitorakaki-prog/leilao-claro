@@ -24,6 +24,15 @@ export const FAIXAS_SEMAFORO: { letra: Semaforo; minimo: number; rotulo: string 
 
 const ORDEM: Semaforo[] = ['A', 'B', 'C', 'D', 'E'];
 const pior = (a: Semaforo, b: Semaforo) => (ORDEM.indexOf(a) >= ORDEM.indexOf(b) ? a : b);
+/** Rótulo curto para selos em cards e fotos. */
+export const ROTULO_CURTO: Record<Semaforo, string> = {
+  A: 'Oportunidade forte',
+  B: 'Boa oportunidade',
+  C: 'Atenção ao preço',
+  D: 'Risco alto',
+  E: 'Não recomendado',
+};
+
 export const rotuloSemaforo = (s: Semaforo) => FAIXAS_SEMAFORO.find((f) => f.letra === s)!.rotulo;
 
 export function semaforoDoScore(score: number): Semaforo {

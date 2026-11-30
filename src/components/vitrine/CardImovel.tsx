@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BedDouble, Car, Ruler } from 'lucide-react';
 import type { ImovelAnalisado } from '@/data/imoveis';
+import { ROTULO_CURTO } from '@/engine/analisar';
 import { brl, num, pct } from '@/engine/formatar';
 import { FotoImovel, SeloSemaforo, reaisCurto } from './ui';
 
@@ -14,7 +15,7 @@ export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice
         <FotoImovel fotos={imovel.fotos} titulo={imovel.titulo} tipo={imovel.tipo} indice={indice} />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute left-3 top-3">
-          <SeloSemaforo letra={a.semaforo} rotulo={a.rotulo.split(',')[0]} />
+          <SeloSemaforo letra={a.semaforo} rotulo={ROTULO_CURTO[a.semaforo]} />
         </div>
         {imovel.exemplo && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">Exemplo</span>}
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between text-white">
