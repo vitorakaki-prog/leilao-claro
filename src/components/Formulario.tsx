@@ -209,7 +209,7 @@ export function Formulario({ valor, onChange, onExemplo }: { valor: Rascunho; on
           sufixo="%"
           valor={valor.selic === undefined ? undefined : Math.round(valor.selic * 10000) / 100}
           onChange={(v) => set('selic', v === undefined ? undefined : v / 100)}
-          dica="13,75% desde a reunião do Copom de 4/11/2026. O retorno mínimo exigido é a Selic + 10 pontos."
+          dica="13,75% desde a reunião do Copom de 4/11/2026. O retorno mínimo exigido é a renda fixa depois do IR (Selic × 85%) + 5 pontos."
         />
       </Secao>
     </div>

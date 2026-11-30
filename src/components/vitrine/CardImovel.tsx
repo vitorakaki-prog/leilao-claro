@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BedDouble, Car, Ruler } from 'lucide-react';
 import type { ImovelAnalisado } from '@/data/imoveis';
-import { brl, pct } from '@/engine/formatar';
+import { brl, num, pct } from '@/engine/formatar';
 import { FotoImovel, SeloSemaforo, reaisCurto } from './ui';
 
 export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice: number }) {
@@ -29,7 +29,7 @@ export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice
         <h3 className="font-semibold text-stone-900">{imovel.titulo}</h3>
         <p className="text-sm text-stone-500">{imovel.bairro}, {imovel.cidade}{imovel.dataDisputa && <span className="font-medium text-stone-700"> · Disputa {imovel.dataDisputa.split(' ')[0].slice(0, 5)}</span>}</p>
         <div className="mt-3 flex gap-4 text-xs text-stone-600">
-          <span className="flex items-center gap-1"><Ruler className="h-3.5 w-3.5" />{e.areaPrivativaM2} m²</span>
+          <span className="flex items-center gap-1"><Ruler className="h-3.5 w-3.5" />{num(e.areaPrivativaM2)} m²</span>
           {imovel.quartos !== undefined && <span className="flex items-center gap-1"><BedDouble className="h-3.5 w-3.5" />{imovel.quartos} {imovel.quartos === 1 ? 'quarto' : 'quartos'}</span>}
           {imovel.vagas !== undefined && <span className="flex items-center gap-1"><Car className="h-3.5 w-3.5" />{imovel.vagas} {imovel.vagas === 1 ? 'vaga' : 'vagas'}</span>}
         </div>

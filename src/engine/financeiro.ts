@@ -1,9 +1,9 @@
 // Módulo Financeiro (peso 35%).
 // Responde: comprando por este lance, o lucro anual supera o retorno mínimo exigido
-// (Selic + 10 p.p.)? Função pura: sem rede, sem banco, sem data atual.
+// (renda fixa líquida + prêmio)? Função pura: sem rede, sem banco, sem data atual.
 
 import { PREMISSAS, meio, type Faixa, type Premissas } from './premissas';
-import { brl, meses, pct } from './formatar';
+import { brl, meses, num, pct } from './formatar';
 import type {
   Aviso,
   Cenario,
@@ -209,7 +209,7 @@ function linhasDeCusto(e: EntradaFinanceira, lance: number, c: Cenario, p: Premi
     id: 'reforma',
     rotulo: 'Reforma',
     valor: e.areaPrivativaM2 * porM2,
-    explicacao: `${e.areaPrivativaM2} m² × ${brl(porM2)}/m² (padrão ${padrao === 'economico' ? 'econômico' : padrao === 'medio' ? 'médio' : 'alto'}).`,
+    explicacao: `${num(e.areaPrivativaM2)} m² × ${brl(porM2)}/m² (padrão ${padrao === 'economico' ? 'econômico' : padrao === 'medio' ? 'médio' : 'alto'}).`,
     origem: e.padraoReforma ? 'informado' : 'estimado',
   });
 
@@ -294,25 +294,34 @@ function maiorLance(ok: (lance: number) => boolean, teto: number): number | null
   return lo;
 }
 
+/** Renda fixa líquida (Selic menos IR) e retorno mínimo exigido. */
+export function regua(selic: number, p: Premissas = PREMISSAS) {
+  const rendaFixa = selic * (1 - p.irRendaFixa);
+  return { rendaFixa, exigido: rendaFixa + p.premioSobreRendaFixa };
+}
+
 export function scoreFinanceiro(roiAnualRealista: number, selic: number, p: Premissas = PREMISSAS) {
-  const pts = p.scoreFinanceiroPontos.map((pt) => ({
-    x: pt.roiAbsoluto ?? selic + (pt.roiSobreSelic as number),
-    y: pt.score,
-  }));
-  if (roiAnualRealista <= pts[0].x) return pts[0].y;
-  const ultimo = pts.at(-1)!;
-  if (roiAnualRealista >= ultimo.x) return ultimo.y;
+  const { rendaFixa, exigido } = regua(selic, p);
+  const sp = p.scoreFinanceiroPontos;
+  const pts = [
+    { x: 0, y: 0 },
+    { x: rendaFixa, y: sp.rendaFixa },
+    { x: exigido, y: sp.exigido },
+    { x: exigido + sp.excelenteAcima, y: 100 },
+  ];
+  if (roiAnualRealista <= pts[0].x) return 0;
+  if (roiAnualRealista >= pts[3].x) return 100;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
     const b = pts[i];
     if (roiAnualRealista <= b.x) return a.y + ((roiAnualRealista - a.x) / (b.x - a.x)) * (b.y - a.y);
   }
-  return ultimo.y;
+  return 100;
 }
 
 export function analisarFinanceiro(e: EntradaFinanceira, p: Premissas = PREMISSAS): ResultadoFinanceiro {
   const lance = e.lance ?? e.valorMinimo;
-  const retornoExigido = e.selic + p.premioSobreSelic;
+  const { rendaFixa, exigido: retornoExigido } = regua(e.selic, p);
   const cenarios = Object.fromEntries(CENARIOS.map((c) => [c, calcularCenario(e, lance, c, p)])) as Record<Cenario, ResultadoCenario>;
   const real = cenarios.realista;
   const pess = cenarios.pessimista;
@@ -323,7 +332,7 @@ export function analisarFinanceiro(e: EntradaFinanceira, p: Premissas = PREMISSA
 
   let score = scoreFinanceiro(real.roiAnual, e.selic, p);
   let explicacaoScore =
-    `Retorno anual realista de ${pct(real.roiAnual)}, contra Selic de ${pct(e.selic)} e mínimo exigido de ${pct(retornoExigido)}.`;
+    `Retorno anual realista de ${pct(real.roiAnual)}, contra ${pct(rendaFixa)} da renda fixa depois do IR e mínimo exigido de ${pct(retornoExigido)}.`;
   if (pess.lucro < 0 && score > p.tetoScoreFinanceiroComPrejuizoPessimista) {
     score = p.tetoScoreFinanceiroComPrejuizoPessimista;
     explicacaoScore += ` Limitado a ${score} porque o cenário pessimista dá prejuízo.`;

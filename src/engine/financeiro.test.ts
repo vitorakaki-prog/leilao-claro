@@ -50,9 +50,11 @@ describe('exemplo da especificação — imóvel vazio', () => {
     expect(r.cenarios.otimista.roiAnual).toBeCloseTo(0.317, 3);
     expect(r.cenarios.pessimista.meses).toBe(17);
     expect(r.cenarios.otimista.meses).toBe(11);
-    expect(Math.abs(r.lanceMaximo! - 211_232)).toBeLessThanOrEqual(1);
+    // Régua 2026-11-30: renda fixa líquida (12% × 0,85 = 10,2%) + 5 p.p. = 15,2% ao ano.
+    expect(r.retornoExigido).toBeCloseTo(0.152, 6);
+    expect(Math.abs(r.lanceMaximo! - 232_204)).toBeLessThanOrEqual(1);
     expect(Math.abs(r.lanceEquilibrio! - 292_493)).toBeLessThanOrEqual(1);
-    expect(r.score).toBeCloseTo(43.2, 1);
+    expect(r.score).toBeCloseTo(58.94, 1);
     expect(r.minimoAcimaDoLanceMaximo).toBe(true);
     expect(r.minimoAcimaDoEquilibrio).toBe(false);
     expect(r.avisos.map((a) => a.id)).toEqual(['minimo_acima_lance_maximo']);
@@ -78,9 +80,9 @@ describe('exemplo da especificação — ocupado pelo devedor', () => {
     expect(r.cenarios.otimista.meses).toBe(17);
     expect(r.cenarios.pessimista.roiAnual).toBeCloseTo(-0.029, 3);
     // Perto de R$ 150 mil o valor venal (R$ 200 mil) passa o lance e vira a base do ITBI.
-    expect(Math.abs(r.lanceMaximo! - 149_841)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.lanceMaximo! - 180_157)).toBeLessThanOrEqual(1);
     expect(Math.abs(r.lanceEquilibrio! - 273_538)).toBeLessThanOrEqual(1);
-    expect(r.score).toBeCloseTo(15.5, 1);
+    expect(r.score).toBeCloseTo(18.29, 1);
     expect(r.avisos.map((a) => a.id)).toContain('prejuizo_pessimista');
   });
 });
@@ -169,9 +171,10 @@ describe('regras', () => {
   });
 
   it('pontos da curva de score', () => {
+    // Selic 12%: renda fixa líquida 10,2%, exigido 15,2%, excelente 30,2%.
     expect(scoreFinanceiro(-0.05, 0.12)).toBe(0);
-    expect(scoreFinanceiro(0.12, 0.12)).toBe(40);
-    expect(scoreFinanceiro(0.22, 0.12)).toBe(75);
+    expect(scoreFinanceiro(0.102, 0.12)).toBeCloseTo(40, 6);
+    expect(scoreFinanceiro(0.152, 0.12)).toBeCloseTo(75, 6);
     expect(scoreFinanceiro(0.5, 0.12)).toBe(100);
   });
 

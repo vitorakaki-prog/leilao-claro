@@ -21,18 +21,18 @@ const vazio: EntradaAnalise = {
 };
 
 describe('consolidação — exemplo da especificação', () => {
-  it('vazio: média B (74,1), travado em C', () => {
+  it('vazio: média B (79,6), travado em C', () => {
     const r = analisar(vazio);
-    expect(r.scoreMedia).toBeCloseTo(74.1, 1);
+    expect(r.scoreMedia).toBeCloseTo(79.63, 1);
     expect(r.semaforo).toBe('C');
     expect(r.travaAplicada).toContain('limitado a C');
-    expect(r.veredito).toMatch(/^C — .*R\$ 211\.23\d.*R\$ 240\.000/);
+    expect(r.veredito).toMatch(/^C — .*R\$ 232\.20\d.*R\$ 240\.000/);
     expect(r.avisos.map((a) => a.id)).toEqual(expect.arrayContaining(['minimo_acima_lance_maximo', 'venda_direta']));
   });
 
-  it('ocupado pelo devedor: 55,4, C', () => {
+  it('ocupado pelo devedor: 56,4, C', () => {
     const r = analisar({ ...vazio, ocupacao: 'ocupado_devedor' });
-    expect(r.scoreMedia).toBeCloseTo(55.4, 1);
+    expect(r.scoreMedia).toBeCloseTo(56.4, 1);
     expect(r.semaforo).toBe('C');
     expect(r.modulos.find((m) => m.id === 'ocupacao')!.score).toBe(55);
     expect(r.veredito).toContain('financeiro');

@@ -8,10 +8,12 @@ export type Faixa = { min: number; max: number };
 export const meio = (f: Faixa) => (f.min + f.max) / 2;
 
 export const PREMISSAS = {
-  versao: '2026-11-22.1',
+  versao: '2026-11-30.1',
 
-  // Retorno mínimo exigido = Selic + 10 pontos percentuais ao ano.
-  premioSobreSelic: 0.10,
+  // Retorno mínimo exigido = renda fixa líquida + prêmio pelo risco.
+  // Renda fixa líquida = Selic × (1 − IR de 15%), porque o retorno do imóvel já é calculado depois do IR.
+  irRendaFixa: 0.15,
+  premioSobreRendaFixa: 0.05,
 
   // ITBI São Paulo capital: 3% (site da Prefeitura). Base = maior entre o lance e o
   // valor venal de referência; em leilão (arrematação), base = valor arrematado.
@@ -67,14 +69,9 @@ export const PREMISSAS = {
     otimista: { fatorVenda: 1.05, multiplicadorCustos: 1.0 },
   },
 
-  // Score financeiro: ROI anual realista interpolado entre estes pontos.
-  // "selic + x" é expresso como deslocamento sobre a Selic.
-  scoreFinanceiroPontos: [
-    { roiSobreSelic: null as number | null, roiAbsoluto: 0, score: 0 },
-    { roiSobreSelic: 0, roiAbsoluto: null as number | null, score: 40 },
-    { roiSobreSelic: 0.10, roiAbsoluto: null, score: 75 },
-    { roiSobreSelic: 0.25, roiAbsoluto: null, score: 100 },
-  ],
+  // Score financeiro: ROI anual realista interpolado entre: 0% → 0; renda fixa líquida → 40;
+  // retorno exigido → 75; retorno exigido + 15 p.p. → 100.
+  scoreFinanceiroPontos: { rendaFixa: 40, exigido: 75, excelenteAcima: 0.15 },
   tetoScoreFinanceiroComPrejuizoPessimista: 60,
 } as const;
 

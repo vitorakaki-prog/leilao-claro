@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, ExternalLink, Ruler } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
-import { brl, pct } from '@/engine/formatar';
+import { brl, num, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
 import { FotoImovel, SeloSemaforo } from '@/components/vitrine/ui';
@@ -67,7 +67,7 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           )}
           <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-stone-600">
             {[
-              { Icone: Ruler, texto: `${e.areaPrivativaM2} m²` },
+              { Icone: Ruler, texto: `${num(e.areaPrivativaM2)} m²` },
               { Icone: BedDouble, texto: i.quartos === undefined ? '—' : `${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}` },
               { Icone: Car, texto: i.vagas === undefined ? '—' : `${i.vagas} ${i.vagas === 1 ? 'vaga' : 'vagas'}` },
               { Icone: Building2, texto: i.tipo },
