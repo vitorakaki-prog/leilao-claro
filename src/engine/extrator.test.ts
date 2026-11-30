@@ -115,4 +115,14 @@ Atenção: Imóvel enquadrado em Habitação de Interesse Social.`;
     expect(r.info.inscricaoImobiliaria).toBe('15216600158');
     expect(r.info.matricula).toBe('347048');
   });
+
+  it('leilão em que o 2º é maior que o 1º: usa o 1º (Parque Brasil, 30/11/2026)', () => {
+    const r = extrair(`Valor de avaliação: R$ 424.752,80
+Valor mínimo de venda 1º Leilão: R$ 424.752,80
+Valor mínimo de venda 2º Leilão: R$ 689.376,42
+Leilão SFI
+Imóvel com gravame/penhora/indisponibilidade averbada na matrícula.`);
+    expect(r.campos.valorMinimo).toBe(424_752.8);
+    expect(r.campos.modalidade).toBe('leilao_sfi');
+  });
 });

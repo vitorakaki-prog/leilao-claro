@@ -98,7 +98,9 @@ export function extrair(texto: string): Extracao {
   info.valor1Leilao = parseBRL(valorDoRotulo(t, /Valor m[ií]nimo de venda 1[ºo°]?\s*Leil[aã]o/));
   info.valor2Leilao = parseBRL(valorDoRotulo(t, /Valor m[ií]nimo de venda 2[ºo°]?\s*Leil[aã]o/));
   const minimoSimples = parseBRL(valorDoRotulo(t, /Valor m[ií]nimo de venda(?!\s*\d)/));
-  marca('valorMinimo', info.valor2Leilao ?? minimoSimples ?? info.valor1Leilao, 'Valor mínimo de venda');
+  // Em leilão, vale o menor entre 1º e 2º: às vezes o 2º é maior que o 1º (dívida acima da avaliação).
+  const minimos = [info.valor1Leilao, info.valor2Leilao, minimoSimples].filter((v): v is number => v !== undefined);
+  marca('valorMinimo', minimos.length ? Math.min(...minimos) : undefined, 'Valor mínimo de venda');
 
   const modalidade = MODALIDADES.find((m) => m.re.test(t))?.valor;
   marca('modalidade', modalidade, 'Modalidade');
