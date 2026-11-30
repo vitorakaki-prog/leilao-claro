@@ -37,6 +37,10 @@ export interface EntradaAnalise extends EntradaFinanceira {
   matriculaDisponivel?: boolean;
   /** Texto colado do anúncio, para procurar termos de risco. */
   texto?: string;
+  /** Anúncio diz "Imóvel enquadrado em Habitação de Interesse Social". */
+  habitacaoInteresseSocial?: boolean;
+  /** Anúncio diz "Averbação dos leilões negativos: Em tratamento". */
+  averbacaoLeiloesPendente?: boolean;
 }
 
 export type ModuloId = 'juridico' | 'financeiro' | 'ocupacao' | 'localizacao';
@@ -161,6 +165,18 @@ export function analisar(e: EntradaAnalise, p: Premissas = PREMISSAS): Resultado
   if (desconto > 0.5)
     avisos.push({ id: 'desconto_alto', tipo: 'atencao', titulo: `Desconto de ${pct(desconto)}`, motivo: 'Desconto acima de 50% pode indicar problema sério no imóvel.', acao: 'Procure o motivo no edital e na matrícula.' });
   avisos.push(...juridico.avisos.filter((a) => a.tipo !== 'eliminatoria'), ...ocupacao.avisos, ...financeiro.avisos, ...localizacao.avisos);
+  if (e.habitacaoInteresseSocial)
+    avisos.push({
+      id: 'his', tipo: 'atencao', titulo: 'Habitação de Interesse Social (HIS)',
+      motivo: 'Imóveis HIS costumam ter limite de renda para quem compra e regras para revender, o que pode dificultar a revenda com lucro.',
+      acao: 'Leia no edital quem pode comprar e se há restrição para revender; confirme com um advogado.',
+    });
+  if (e.averbacaoLeiloesPendente)
+    avisos.push({
+      id: 'averbacao_leiloes', tipo: 'atencao', titulo: 'Averbação dos leilões em andamento',
+      motivo: 'A Caixa ainda está registrando na matrícula o resultado dos leilões anteriores. Isso pode atrasar a transferência para o seu nome.',
+      acao: 'Pergunte no edital ou ao leiloeiro o prazo para concluir a averbação.',
+    });
   if (e.modalidade === 'venda_direta_online' || e.modalidade === 'venda_online')
     avisos.push({ id: 'venda_direta', tipo: 'positiva', titulo: 'Venda direta da Caixa', motivo: 'O imóvel já passou por leilão sem comprador.', acao: 'Compra sem disputa de lances.' });
 

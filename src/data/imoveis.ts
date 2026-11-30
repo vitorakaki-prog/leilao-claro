@@ -18,8 +18,16 @@ export interface Imovel {
   fotos: string[];
   descricao?: string;
   linkAnuncio?: string;
+  /** Endereço completo como no anúncio. */
+  endereco?: string;
+  /** Número do imóvel na Caixa, para achar o anúncio. */
+  numeroCaixa?: string;
+  /** Data e hora da disputa, ex.: "14/12/2026 às 10h". */
+  dataDisputa?: string;
   /** Imóvel fictício, usado só para demonstrar a vitrine. */
   exemplo?: boolean;
+  /** false = cadastrado, mas fora da vitrine (aguardando aprovação). */
+  publicado?: boolean;
   entrada: EntradaAnalise;
 }
 
@@ -27,6 +35,40 @@ const base = { selic: SELIC_PADRAO, despesaMensal: undefined } as const;
 const checklistOk = { matriculaConferida: 'sim', leilaoJudicial: 'nao', hipotecaOuPenhoraTerceiro: 'nao', penhoraTrabalhista: 'nao', bemDeFamilia: 'nao', fraudeExecucao: 'nao', usucapiao: 'nao' } as const;
 
 export const IMOVEIS: Imovel[] = [
+  // ── Imóveis reais (Caixa) ──
+  {
+    slug: 'licitacao-itaquera-adelia-chohfi',
+    publicado: false,
+    titulo: 'Apartamento em Itaquera',
+    tipo: 'Apartamento',
+    bairro: 'Itaquera',
+    cidade: 'São Paulo',
+    quartos: 2,
+    fotos: ['/imoveis/licitacao-itaquera-adelia-chohfi/1.jpg'],
+    descricao: 'Cond. Res. Plano e São Mateus – Ragueb Chohfi. 2 quartos, sala, cozinha, banheiro e área de serviço. Aceita FGTS. O anúncio não informa se está ocupado.',
+    endereco: 'Av. Adélia Chohfi, 615, apto 106, Itaquera, São Paulo (CEP 08320-395)',
+    numeroCaixa: '878771591968-0',
+    dataDisputa: '14/12/2026 às 10h',
+    entrada: {
+      ...base,
+      valorAvaliacao: 233_274.57,
+      valorMinimo: 140_994.3,
+      modalidade: 'licitacao_aberta',
+      temLeiloeiro: 'sim',
+      areaPrivativaM2: 33.48,
+      bairro: 'Itaquera',
+      condominioPagoPor: 'comprador_ate_limite',
+      iptuPagoPor: 'comprador_ate_limite',
+      matriculaDisponivel: true,
+      habitacaoInteresseSocial: true,
+      averbacaoLeiloesPendente: true,
+      origens: {
+        valorAvaliacao: 'confirmado', valorMinimo: 'confirmado', modalidade: 'confirmado', temLeiloeiro: 'confirmado',
+        areaPrivativaM2: 'confirmado', condominioPagoPor: 'confirmado', iptuPagoPor: 'confirmado',
+      },
+    },
+  },
+  // ── Exemplos fictícios: sair quando houver 5 reais ──
   {
     slug: 'exemplo-apartamento-saude',
     titulo: 'Apartamento na Saúde',
@@ -135,11 +177,14 @@ export const IMOVEIS: Imovel[] = [
 
 export type ImovelAnalisado = Imovel & { analise: ResultadoAnalise };
 
+/** Só os imóveis liberados para a vitrine. */
+export const IMOVEIS_PUBLICADOS = IMOVEIS.filter((i) => i.publicado !== false);
+
 export function imoveisAnalisados(): ImovelAnalisado[] {
-  return IMOVEIS.map((i) => ({ ...i, analise: analisar(i.entrada) }));
+  return IMOVEIS_PUBLICADOS.map((i) => ({ ...i, analise: analisar(i.entrada) }));
 }
 
 export function imovelPorSlug(slug: string): ImovelAnalisado | undefined {
-  const i = IMOVEIS.find((x) => x.slug === slug);
+  const i = IMOVEIS_PUBLICADOS.find((x) => x.slug === slug);
   return i && { ...i, analise: analisar(i.entrada) };
 }

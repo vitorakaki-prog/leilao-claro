@@ -39,8 +39,11 @@ export interface EntradaFinanceira {
   condominioPagoPor?: 'comprador_ate_limite' | 'comprador_integral' | 'caixa';
   /** IPTU atrasado total (R$). */
   dividaIptu?: number;
-  /** Padrão: comprador. */
-  iptuPagoPor?: 'comprador' | 'caixa';
+  /**
+   * Padrão: comprador. "comprador_ate_limite": o comprador paga se a dívida for até 10% da
+   * avaliação; acima disso a Caixa paga tudo (regra comum nos anúncios da Caixa).
+   */
+  iptuPagoPor?: 'comprador' | 'comprador_ate_limite' | 'caixa';
   /** Condomínio + IPTU por mês (R$). Padrão: estimado por m². */
   despesaMensal?: number;
   /** Substitui a avaliação como base do valor de venda. */
@@ -226,8 +229,22 @@ function linhasDeCusto(e: EntradaFinanceira, lance: number, c: Cenario, p: Premi
       origem: origemDe(e, 'dividaCondominio'),
     });
   }
-  if (e.dividaIptu && (e.iptuPagoPor ?? 'comprador') === 'comprador')
-    add({ id: 'divida_iptu', rotulo: 'IPTU atrasado', valor: e.dividaIptu, explicacao: `Dívida de IPTU por conta do comprador.`, origem: origemDe(e, 'dividaIptu') });
+  const regraIptu = e.iptuPagoPor ?? 'comprador';
+  if (e.dividaIptu && regraIptu !== 'caixa') {
+    const limite = e.valorAvaliacao * p.limiteCondominioCompradorSobreAvaliacao;
+    const caixaPagaTudo = regraIptu === 'comprador_ate_limite' && e.dividaIptu > limite;
+    if (!caixaPagaTudo)
+      add({
+        id: 'divida_iptu',
+        rotulo: 'IPTU atrasado',
+        valor: e.dividaIptu,
+        explicacao:
+          regraIptu === 'comprador_ate_limite'
+            ? `Dívida de ${brl(e.dividaIptu)}, abaixo de 10% da avaliação (${brl(limite)}): fica com o comprador.`
+            : 'Dívida de IPTU por conta do comprador.',
+        origem: origemDe(e, 'dividaIptu'),
+      });
+  }
 
   // Bloco 7: manutenção até vender
   const m = mesesDoCenario(e, c, p);

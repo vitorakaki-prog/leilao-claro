@@ -135,11 +135,20 @@ export function extrair(texto: string): Extracao {
     origens.condominioPagoPor = 'confirmado';
     encontrados.push('Regra do condomínio atrasado');
   }
-  const trib = t.match(/Tributos\s*:\s*Sob responsabilidade d[oa]\s+(comprador|CAIXA)/i);
+  const trib = t.match(/Tributos\s*:\s*Sob responsabilidade d[oa]\s+(comprador|CAIXA)([^\n]*)/i);
   if (trib) {
-    campos.iptuPagoPor = /caixa/i.test(trib[1]) ? 'caixa' : 'comprador';
+    campos.iptuPagoPor = /caixa/i.test(trib[1]) ? 'caixa' : /inferior a 10%|superior a 10%/i.test(trib[2]) ? 'comprador_ate_limite' : 'comprador';
     origens.iptuPagoPor = 'confirmado';
     encontrados.push('Regra do IPTU atrasado');
+  }
+
+  if (/habita[cç][aã]o de interesse social/i.test(t)) {
+    campos.habitacaoInteresseSocial = true;
+    encontrados.push('Habitação de Interesse Social');
+  }
+  if (/averba[cç][aã]o dos leil[oõ]es negativos\s*:\s*em tratamento/i.test(t)) {
+    campos.averbacaoLeiloesPendente = true;
+    encontrados.push('Averbação dos leilões pendente');
   }
 
   campos.texto = texto;

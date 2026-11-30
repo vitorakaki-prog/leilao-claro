@@ -27,7 +27,7 @@ export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice
       </div>
       <div className="p-4">
         <h3 className="font-semibold text-stone-900">{imovel.titulo}</h3>
-        <p className="text-sm text-stone-500">{imovel.bairro}, {imovel.cidade}</p>
+        <p className="text-sm text-stone-500">{imovel.bairro}, {imovel.cidade}{imovel.dataDisputa && <span className="font-medium text-stone-700"> · Disputa {imovel.dataDisputa.split(' ')[0].slice(0, 5)}</span>}</p>
         <div className="mt-3 flex gap-4 text-xs text-stone-600">
           <span className="flex items-center gap-1"><Ruler className="h-3.5 w-3.5" />{e.areaPrivativaM2} m²</span>
           {imovel.quartos !== undefined && <span className="flex items-center gap-1"><BedDouble className="h-3.5 w-3.5" />{imovel.quartos} {imovel.quartos === 1 ? 'quarto' : 'quartos'}</span>}

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, Car, ExternalLink, Ruler } from 'lucide-react';
-import { IMOVEIS, imovelPorSlug } from '@/data/imoveis';
+import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, ExternalLink, Ruler } from 'lucide-react';
+import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
 import { brl, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
@@ -60,6 +60,11 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
         <section>
           <h1 className="text-2xl font-bold tracking-tight text-stone-900">{i.titulo}</h1>
           <p className="text-sm text-stone-500">{i.bairro}, {i.cidade}</p>
+          {i.dataDisputa && (
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-white">
+              <CalendarClock className="h-3.5 w-3.5" /> Disputa em {i.dataDisputa}
+            </p>
+          )}
           <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-stone-600">
             {[
               { Icone: Ruler, texto: `${e.areaPrivativaM2} m²` },
@@ -129,6 +134,12 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
             <h2 className="font-semibold">Sobre o imóvel</h2>
             <p className="mt-2 text-sm text-stone-700">{i.descricao}</p>
+            {(i.endereco || i.numeroCaixa) && (
+              <dl className="mt-3 space-y-1 text-xs text-stone-600">
+                {i.endereco && <div><dt className="inline font-medium text-stone-800">Endereço: </dt><dd className="inline">{i.endereco}</dd></div>}
+                {i.numeroCaixa && <div><dt className="inline font-medium text-stone-800">Nº do imóvel na Caixa: </dt><dd className="inline">{i.numeroCaixa}</dd></div>}
+              </dl>
+            )}
             {i.linkAnuncio && (
               <a href={i.linkAnuncio} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium underline">
                 Ver anúncio original <ExternalLink className="h-3.5 w-3.5" />
