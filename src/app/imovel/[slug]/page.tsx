@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, Ruler } from 'lucide-react';
+import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, FileText, Ruler } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
 import { ROTULO_CURTO, semaforoDoScore } from '@/engine/analisar';
 import { PREMISSAS } from '@/engine/premissas';
@@ -214,6 +214,14 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
               className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-sm font-medium text-white"
             >
               Abrir anúncio na Caixa <ExternalLink className="h-4 w-4" />
+            </a>
+            <a
+              href={`https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${i.numeroCaixa.replace(/\D/g, '')}.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-medium text-stone-900 ring-1 ring-stone-300"
+            >
+              <FileText className="h-4 w-4" /> Ver matrícula (PDF)
             </a>
             <p className="mt-2 text-[11px] text-stone-500">
               Se não abrir, busque no site da Caixa pelo nº do imóvel <span className="font-medium text-stone-700">{i.numeroCaixa}</span>.
