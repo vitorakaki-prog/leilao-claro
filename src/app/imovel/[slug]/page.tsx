@@ -10,6 +10,7 @@ import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
 import { FotoImovel, SeloSemaforo } from '@/components/vitrine/ui';
 import { BarraInteresse } from '@/components/vitrine/TenhoInteresse';
+import { LinkRegistrado } from '@/components/LinkRegistrado';
 import { AnaliseCompleta, ChecklistLance, RegistrarVisita, SecaoConta } from '@/components/vitrine/AnaliseCompleta';
 
 export function generateStaticParams() {
@@ -207,22 +208,26 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
             <p className="mt-1 text-sm text-stone-600">
               O edital (regras da venda) e a matrícula (situação do imóvel no cartório) ficam no anúncio da Caixa, nos links &quot;Baixar edital e anexos&quot; e &quot;Baixar matrícula do imóvel&quot;.
             </p>
-            <a
+            <LinkRegistrado
+              evento="documento_aberto"
+              dados={{ imovel: i.slug, documento: 'anuncio' }}
               href={`https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${i.numeroCaixa.replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-sm font-medium text-white"
             >
               Abrir anúncio na Caixa <ExternalLink className="h-4 w-4" />
-            </a>
-            <a
+            </LinkRegistrado>
+            <LinkRegistrado
+              evento="documento_aberto"
+              dados={{ imovel: i.slug, documento: 'matricula' }}
               href={`https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${i.numeroCaixa.replace(/\D/g, '')}.pdf`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-medium text-stone-900 ring-1 ring-stone-300"
             >
               <FileText className="h-4 w-4" /> Ver matrícula (PDF)
-            </a>
+            </LinkRegistrado>
             <p className="mt-2 text-[11px] text-stone-500">
               Se não abrir, busque no site da Caixa pelo nº do imóvel <span className="font-medium text-stone-700">{i.numeroCaixa}</span>.
             </p>
