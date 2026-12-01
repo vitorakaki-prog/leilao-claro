@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, ExternalLink, Ruler } from 'lucide-react';
+import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, Ruler } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
-import { ROTULO_CURTO } from '@/engine/analisar';
+import { ROTULO_CURTO, semaforoDoScore } from '@/engine/analisar';
+import { PREMISSAS } from '@/engine/premissas';
 import { brl, num, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
 import type { Aviso } from '@/engine/tipos';
@@ -33,6 +34,9 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
   if (!i) notFound();
   const a = i.analise;
   const e = i.entrada;
+  const ocup = e.ocupacao ?? 'nao_informado';
+  const ocupacaoConhecida = ocup !== 'nao_informado' && ocup !== 'ocupado_nao_informado';
+  const desocNaoInformado = PREMISSAS.desocupacao.nao_informado;
   const atencao = a.avisos.filter((x) => x.tipo !== 'positiva');
   const positivos = a.avisos.filter((x) => x.tipo === 'positiva');
   const checklist = [
@@ -91,7 +95,27 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           <div className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/70">
             <p className="text-xs text-stone-500">Avaliação da Caixa</p>
             <p className="text-xl font-semibold">{brl(e.valorAvaliacao)}</p>
-            <p className="mt-1 text-xs text-stone-500">{ROTULO_OCUPACAO[e.ocupacao ?? 'nao_informado']}</p>
+            <p className="mt-1 text-xs text-stone-500">Valor estimado pelo banco</p>
+          </div>
+        </section>
+
+        {/* Ocupação */}
+        <section className={`flex gap-3 rounded-3xl p-4 ring-1 ${ocupacaoConhecida ? 'bg-white ring-stone-200/70' : 'bg-amber-50 ring-amber-200'}`}>
+          <DoorOpen className={`mt-0.5 h-6 w-6 shrink-0 ${ocupacaoConhecida ? 'text-stone-700' : 'text-amber-700'}`} strokeWidth={1.75} />
+          <div className="text-sm">
+            <p className="font-semibold">{ocupacaoConhecida ? ROTULO_OCUPACAO[ocup] : 'A Caixa não informa se o imóvel está ocupado'}</p>
+            {ocupacaoConhecida ? (
+              <p className="mt-0.5 text-stone-600">Informação do anúncio.</p>
+            ) : (
+              <>
+                <p className="mt-0.5 text-stone-700">
+                  Até saber, a conta considera de {brl(desocNaoInformado.custo.min)} a {brl(desocNaoInformado.custo.max)} e de {desocNaoInformado.meses.min} a {desocNaoInformado.meses.max} meses para desocupar (no cenário realista, {brl((desocNaoInformado.custo.min + desocNaoInformado.custo.max) / 2)} e {(desocNaoInformado.meses.min + desocNaoInformado.meses.max) / 2} meses).
+                </p>
+                <p className="mt-1.5 text-stone-700">
+                  <span className="font-medium">Como descobrir:</span> visite o endereço, pergunte na portaria ou a vizinhos, ou pergunte ao leiloeiro antes da disputa.
+                </p>
+              </>
+            )}
           </div>
         </section>
 
@@ -129,6 +153,73 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
             ))}
           </ul>
         </section>
+
+        {/* Como chegamos na nota */}
+        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+          <h2 className="font-semibold">Como chegamos na nota {Math.round(a.score)}</h2>
+          <p className="mt-1 text-xs text-stone-600">Cada parte tem um peso. A nota final é a soma de cada nota vezes o seu peso.</p>
+          <table className="mt-3 w-full text-sm">
+            <thead>
+              <tr className="text-left text-[11px] text-stone-500">
+                <th className="pb-1 font-normal">Parte</th>
+                <th className="pb-1 text-right font-normal">Nota</th>
+                <th className="pb-1 text-right font-normal">Peso</th>
+                <th className="pb-1 text-right font-normal">Pontos</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100">
+              {a.modulos.map((m) => (
+                <tr key={m.id}>
+                  <td className="py-2">{m.nome}</td>
+                  <td className="py-2 text-right">{Math.round(m.score)}</td>
+                  <td className="py-2 text-right text-stone-500">× {Math.round(m.peso * 100)}%</td>
+                  <td className="py-2 text-right font-medium">{(m.score * m.peso).toFixed(1).replace('.', ',')}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold">
+                <td className="py-2" colSpan={3}>Soma</td>
+                <td className="py-2 text-right">{a.scoreMedia.toFixed(1).replace('.', ',')}</td>
+              </tr>
+            </tbody>
+          </table>
+          {a.eliminatorias.length > 0 ? (
+            <p className="mt-3 rounded-2xl bg-red-50 px-3 py-2 text-xs text-red-800">
+              Mas há um problema eliminatório ({a.eliminatorias.join('; ').toLowerCase()}). Nesse caso a nota vira 0 e o imóvel fica em E, qualquer que seja a soma.
+            </p>
+          ) : a.travaAplicada ? (
+            <p className="mt-3 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
+              A soma daria {semaforoDoScore(a.scoreMedia)}, mas {a.travaAplicada.charAt(0).toLowerCase() + a.travaAplicada.slice(1)} Um imóvel não pode ser bem avaliado se o preço pedido já não compensa.
+            </p>
+          ) : (
+            <p className="mt-3 text-xs text-stone-600">
+              {Math.round(a.score)} pontos cai na faixa {a.semaforo} ({a.rotulo.toLowerCase()}).
+            </p>
+          )}
+          <Link href="/como-calculamos" className="mt-3 inline-flex items-center gap-1 text-sm font-medium underline">
+            Entenda o método completo
+          </Link>
+        </section>
+
+        {/* Documentos */}
+        {i.numeroCaixa && (
+          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+            <h2 className="font-semibold">Edital, matrícula e anúncio</h2>
+            <p className="mt-1 text-sm text-stone-600">
+              O edital (regras da venda) e a matrícula (situação do imóvel no cartório) ficam no anúncio da Caixa, nos links &quot;Baixar edital e anexos&quot; e &quot;Baixar matrícula do imóvel&quot;.
+            </p>
+            <a
+              href={`https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${i.numeroCaixa.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-sm font-medium text-white"
+            >
+              Abrir anúncio na Caixa <ExternalLink className="h-4 w-4" />
+            </a>
+            <p className="mt-2 text-[11px] text-stone-500">
+              Se não abrir, busque no site da Caixa pelo nº do imóvel <span className="font-medium text-stone-700">{i.numeroCaixa}</span>.
+            </p>
+          </section>
+        )}
 
         {/* Sobre */}
         {i.descricao && (
