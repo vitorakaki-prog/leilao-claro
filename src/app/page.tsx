@@ -3,6 +3,8 @@ import { imoveisAnalisados } from '@/data/imoveis';
 import { Vitrine } from '@/components/vitrine/Vitrine';
 import { Logo } from '@/components/Logo';
 import { MenuConta } from '@/components/auth';
+import { BotaoSino } from '@/components/vitrine/Alertas';
+import { HelpCircle } from 'lucide-react';
 
 export default function Inicio() {
   const imoveis = imoveisAnalisados();
@@ -11,8 +13,12 @@ export default function Inicio() {
       <header className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-2">
-          <Link href="/como-funciona" className="rounded-full bg-white px-4 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-200/70">Como funciona</Link>
+          <Link href="/como-funciona" aria-label="Como funciona" className="flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm text-stone-700 shadow-sm ring-1 ring-stone-200/70">
+            <HelpCircle className="h-5 w-5" />
+            <span className="hidden sm:inline">Como funciona</span>
+          </Link>
           <MenuConta />
+          <BotaoSino />
         </div>
       </header>
 

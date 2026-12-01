@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { iniciarAnalytics } from '@/lib/analytics';
 import { Identificar } from './auth';
+import { PopupAlertas } from './vitrine/Alertas';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => iniciarAnalytics(), []);
@@ -10,6 +11,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <>
       <Identificar />
       {children}
+      <PopupAlertas />
     </>
   );
 }
