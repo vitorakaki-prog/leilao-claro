@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: 'Aviso de privacidade' };
 // Texto inicial para a fase de testes. Revisar com um advogado antes de abrir ao público.
 const SECOES: [string, string][] = [
   ['Quem somos', 'O LeilãoClaro é um projeto em fase de testes que analisa imóveis de leilão e mostra se vale a pena comprar.'],
-  ['O que coletamos', 'Ao entrar com sua conta, recebemos seu nome e e-mail. Se você tocar em "Tenho interesse", recebemos também seu WhatsApp e se é sua primeira vez em leilão. Registramos ainda como você usa o site: páginas visitadas, botões tocados e filtros usados. As gravações de uso não mostram o que você digita.'],
-  ['Para que usamos', 'Para falar com você sobre o imóvel que te interessou e para entender o que funciona e o que precisa melhorar no site. Não vendemos nem repassamos seus dados.'],
+  ['O que coletamos', 'Ao entrar com sua conta, recebemos seu nome e e-mail. Se você tocar em "Tenho interesse" ou ativar alertas, recebemos também seu WhatsApp, se é sua primeira vez em leilão e as preferências do alerta (região, faixa de valor e nota). Registramos ainda como você usa o site: páginas visitadas, botões tocados e filtros usados. As gravações de uso não mostram o que você digita.'],
+  ['Para que usamos', 'Para falar com você sobre o imóvel que te interessou, avisar de imóveis novos que combinam com seus alertas e para entender o que funciona e o que precisa melhorar no site. Não vendemos nem repassamos seus dados.'],
   ['Onde os dados ficam', 'O login é feito pelo Clerk e o registro de uso pelo PostHog, serviços especializados que guardam os dados com segurança.'],
   ['Seus direitos', 'Você pode pedir a qualquer momento para ver, corrigir ou apagar seus dados, como garante a Lei Geral de Proteção de Dados (LGPD). Basta responder a qualquer mensagem nossa pedindo isso.'],
 ];

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, FileText, Ruler } from 'lucide-react';
+import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, FileText, Hand, Ruler } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
 import { ROTULO_CURTO, semaforoDoScore } from '@/engine/analisar';
 import { PREMISSAS } from '@/engine/premissas';
@@ -21,6 +21,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const i = imovelPorSlug((await params).slug);
   return i ? { title: i.titulo, description: i.analise.veredito } : {};
 }
+
+const TEXTO_CONDOMINIO: Record<string, string> = {
+  comprador_ate_limite: 'fica com o comprador até 10% do valor de avaliação; a Caixa paga o que passar disso.',
+  comprador_integral: 'fica todo com o comprador.',
+  caixa: 'a Caixa paga.',
+};
+const TEXTO_IPTU: Record<string, string> = {
+  comprador_ate_limite: 'fica com o comprador se for até 10% da avaliação; acima disso, a Caixa paga tudo.',
+  comprador: 'fica com o comprador.',
+  caixa: 'a Caixa paga.',
+};
 
 const corBarra = (s: number) => (s >= 80 ? 'bg-green-600' : s >= 65 ? 'bg-green-400' : s >= 50 ? 'bg-yellow-400' : s >= 35 ? 'bg-orange-400' : 'bg-red-500');
 const ICONE: Record<Aviso['tipo'], string> = { eliminatoria: '🚫', atencao: '⚠️', positiva: '✅' };
@@ -133,6 +144,69 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           {a.travaAplicada && <p className="mt-2 text-xs text-stone-500">Pela média das notas seria {Math.round(a.scoreMedia)}. {a.travaAplicada}</p>}
           <p className="mt-4 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
             <span className="font-semibold">Confiança {a.confianca === 'alta' ? 'alta' : a.confianca === 'media' ? 'média' : 'baixa'}.</span> {a.explicacaoConfianca}
+          </p>
+        </section>
+
+        {/* Seu limite */}
+        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+          <div className="flex items-center gap-2">
+            <Hand className="h-5 w-5 text-stone-700" strokeWidth={1.75} />
+            <h2 className="font-semibold">Seu limite no leilão</h2>
+          </div>
+          {a.lanceRecomendado === null ? (
+            <p className="mt-2 text-sm text-stone-700">Não recomendamos dar lance neste imóvel.</p>
+          ) : (
+            <>
+              <p className="mt-2 text-3xl font-bold tracking-tight">{brl(a.lanceRecomendado)}</p>
+              <p className="mt-2 text-sm text-stone-700">
+                Decida antes e pare aqui. No lance a lance, a vontade de não perder faz muita gente passar do valor e transformar um bom negócio em prejuízo.
+              </p>
+              {a.lanceRecomendado < e.valorMinimo && (
+                <p className="mt-2 rounded-2xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  O mínimo pedido ({brl(e.valorMinimo)}) já está acima do seu limite. Vale esperar uma nova rodada com preço menor.
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* Praças */}
+        {i.pracas && i.pracas.length > 0 && (
+          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+            <h2 className="font-semibold">{i.pracas.length > 1 ? '1ª e 2ª praça' : 'Data da disputa'}</h2>
+            <ul className="mt-3 space-y-2">
+              {i.pracas.map((pr) => {
+                const vale = !pr.encerrada && pr.valor === e.valorMinimo;
+                return (
+                  <li key={pr.nome} className={`flex items-center justify-between rounded-2xl px-3 py-2.5 ${pr.encerrada ? 'bg-stone-50 text-stone-400' : vale ? 'bg-stone-900 text-white' : 'bg-stone-50'}`}>
+                    <div>
+                      <p className="text-sm font-medium">{pr.nome}{pr.encerrada && ' · encerrado'}</p>
+                      <p className={`text-xs ${vale ? 'text-stone-300' : 'text-stone-500'}`}>{pr.data}</p>
+                    </div>
+                    <p className={`text-sm font-semibold ${pr.encerrada ? 'line-through' : ''}`}>{brl(pr.valor)}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-2 text-xs text-stone-500">
+              {i.pracas.length > 1
+                ? 'Na 1ª praça o mínimo costuma ser a avaliação; se ninguém compra, vai para a 2ª com outro mínimo. A análise usa o menor valor ainda disponível (em destaque).'
+                : 'Disputa única: vence a melhor proposta a partir do valor mínimo.'}
+            </p>
+          </section>
+        )}
+
+        {/* Débitos */}
+        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+          <h2 className="font-semibold">Débitos (condomínio e IPTU)</h2>
+          <ul className="mt-2 space-y-2 text-sm text-stone-700">
+            <li><span className="font-medium">Condomínio atrasado:</span> {TEXTO_CONDOMINIO[e.condominioPagoPor ?? 'comprador_ate_limite']}</li>
+            <li><span className="font-medium">IPTU atrasado:</span> {TEXTO_IPTU[e.iptuPagoPor ?? 'comprador']}</li>
+          </ul>
+          <p className="mt-3 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
+            {e.dividaCondominio !== undefined || e.dividaIptu !== undefined
+              ? `Valor informado: ${[e.dividaCondominio !== undefined && `condomínio ${brl(e.dividaCondominio)}`, e.dividaIptu !== undefined && `IPTU ${brl(e.dividaIptu)}`].filter(Boolean).join(', ')}. Já está na conta.`
+              : `A Caixa não informa o valor das dívidas. Pergunte à administradora do condomínio e consulte o IPTU no site da Prefeitura${i.inscricaoImobiliaria ? ` com o nº ${i.inscricaoImobiliaria}` : ''}.`}
           </p>
         </section>
 

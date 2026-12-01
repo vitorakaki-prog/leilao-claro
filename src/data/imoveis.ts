@@ -6,6 +6,18 @@ import { analisar, type EntradaAnalise, type ResultadoAnalise } from '@/engine/a
 
 export const SELIC_PADRAO = 0.1375; // Copom, 4/11/2026
 
+export type Zona = 'Centro' | 'Zona Norte' | 'Zona Sul' | 'Zona Leste' | 'Zona Oeste';
+export const ZONAS: Zona[] = ['Centro', 'Zona Norte', 'Zona Sul', 'Zona Leste', 'Zona Oeste'];
+
+export interface Praca {
+  /** "1º leilão", "2º leilão" ou "Licitação aberta". */
+  nome: string;
+  data: string;
+  valor: number;
+  /** Já aconteceu: não vale mais. */
+  encerrada?: boolean;
+}
+
 export interface Imovel {
   slug: string;
   titulo: string;
@@ -24,6 +36,12 @@ export interface Imovel {
   numeroCaixa?: string;
   /** Data e hora da disputa, ex.: "14/12/2026 às 10h". */
   dataDisputa?: string;
+  /** Região da cidade, usada no filtro e nos alertas. */
+  zona: Zona;
+  /** Praças (1º e 2º leilão) ou data única da disputa, com o valor mínimo de cada uma. */
+  pracas?: Praca[];
+  /** Inscrição imobiliária (nº do IPTU), para consultar débitos na Prefeitura. */
+  inscricaoImobiliaria?: string;
   /** Imóvel fictício, usado só para demonstrar a vitrine. */
   exemplo?: boolean;
   /** false = cadastrado, mas fora da vitrine (aguardando aprovação). */
@@ -43,6 +61,12 @@ const CAMPOS_PADRAO: (keyof EntradaAnalise)[] = ['valorAvaliacao', 'valorMinimo'
 export const IMOVEIS: Imovel[] = [
   {
     slug: 'leilao-saude-dez-celeste',
+    zona: 'Zona Sul',
+    inscricaoImobiliaria: '15722951608',
+    pracas: [
+      { nome: '1º leilão', data: '26/01/2027 às 10h', valor: 223_000 },
+      { nome: '2º leilão', data: '01/02/2027 às 10h', valor: 176_458.76 },
+    ],
     titulo: 'Apartamento na Saúde',
     tipo: 'Apartamento',
     bairro: 'Saúde',
@@ -70,6 +94,12 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'leilao-reserva-das-cores',
+    zona: 'Zona Norte',
+    inscricaoImobiliaria: '21402408208',
+    pracas: [
+      { nome: '1º leilão', data: '30/11/2026 às 10h', valor: 244_000, encerrada: true },
+      { nome: '2º leilão', data: '04/12/2026 às 10h', valor: 208_505.06 },
+    ],
     titulo: 'Apartamento na Zona Norte',
     tipo: 'Apartamento',
     bairro: 'Zona Norte',
@@ -97,6 +127,12 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'leilao-pirituba-metrocasa-jaragua',
+    zona: 'Zona Norte',
+    inscricaoImobiliaria: '12403000166',
+    pracas: [
+      { nome: '1º leilão', data: '25/01/2027 às 10h', valor: 231_258.71 },
+      { nome: '2º leilão', data: '29/01/2027 às 10h', valor: 113_029.82 },
+    ],
     titulo: 'Apartamento em Pirituba',
     tipo: 'Apartamento',
     bairro: 'Pirituba',
@@ -124,6 +160,12 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'leilao-santo-amaro-parque-brasil',
+    zona: 'Zona Sul',
+    inscricaoImobiliaria: '30105412209',
+    pracas: [
+      { nome: '1º leilão', data: '26/01/2027 às 10h', valor: 424_752.8 },
+      { nome: '2º leilão', data: '01/02/2027 às 10h', valor: 689_376.42 },
+    ],
     titulo: 'Apartamento em Santo Amaro',
     tipo: 'Apartamento',
     bairro: 'Santo Amaro',
@@ -154,6 +196,9 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'licitacao-itaquera-adelia-chohfi',
+    zona: 'Zona Leste',
+    inscricaoImobiliaria: '15216600158',
+    pracas: [{ nome: 'Licitação aberta', data: '14/12/2026 às 10h', valor: 140_994.3 }],
     titulo: 'Apartamento em Itaquera',
     tipo: 'Apartamento',
     bairro: 'Itaquera',
@@ -183,6 +228,7 @@ export const IMOVEIS: Imovel[] = [
   // ── Exemplos fictícios (fotos ilustrativas), para mostrar as notas A, B e C ──
   {
     slug: 'exemplo-moema',
+    zona: 'Zona Sul',
     exemplo: true,
     titulo: 'Apartamento em Moema',
     tipo: 'Apartamento',
@@ -209,6 +255,7 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'exemplo-vila-mariana',
+    zona: 'Zona Sul',
     exemplo: true,
     titulo: 'Apartamento na Vila Mariana',
     tipo: 'Apartamento',
@@ -235,6 +282,7 @@ export const IMOVEIS: Imovel[] = [
   },
   {
     slug: 'exemplo-tatuape',
+    zona: 'Zona Leste',
     exemplo: true,
     titulo: 'Apartamento no Tatuapé',
     tipo: 'Apartamento',

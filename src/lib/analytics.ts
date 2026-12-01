@@ -30,3 +30,8 @@ export function identificar(id: string, dados: Record<string, unknown>) {
 export function esquecer() {
   if (iniciado) posthog.reset();
 }
+
+/** Grava dados no perfil da pessoa (nome, WhatsApp, preferências). */
+export function definirPessoa(dados: Record<string, unknown>) {
+  if (iniciado) posthog.setPersonProperties(dados);
+}

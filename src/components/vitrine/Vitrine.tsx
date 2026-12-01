@@ -1,37 +1,56 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import type { ImovelAnalisado } from '@/data/imoveis';
 import { normalizarBairro } from '@/engine/localizacao';
-import { CardImovel } from './CardImovel';
 import { registrar } from '@/lib/analytics';
+import { CardImovel } from './CardImovel';
+import { Alertas } from './Alertas';
+import { aplicar, FILTROS_VAZIOS, OPCOES, semFiltro, type Filtros } from './filtros';
 
-type Filtro = { id: string; rotulo: string; aplica: (i: ImovelAnalisado) => boolean };
-
-const FILTROS: Filtro[] = [
-  { id: 'boas', rotulo: 'Boas oportunidades (A e B)', aplica: (i) => i.analise.semaforo === 'A' || i.analise.semaforo === 'B' },
-  { id: 'ate250', rotulo: 'Até R$ 250 mil', aplica: (i) => i.entrada.valorMinimo <= 250_000 },
-  { id: 'desocupados', rotulo: 'Desocupados', aplica: (i) => i.entrada.ocupacao === 'desocupado' },
-  { id: 'apto', rotulo: 'Apartamentos', aplica: (i) => i.tipo === 'Apartamento' },
-  { id: 'casa', rotulo: 'Casas', aplica: (i) => i.tipo === 'Casa' },
-];
+/** Filtro em pílula: um select nativo (bom no celular) com aparência de botão. */
+function Pilula<K extends keyof Filtros>({ k, valor, onChange }: { k: K; valor: Filtros[K]; onChange: (v: Filtros[K]) => void }) {
+  const ativo = valor !== FILTROS_VAZIOS[k];
+  const rotulo = OPCOES[k].find((o) => o.v === valor)!.r;
+  return (
+    <label className={`relative flex shrink-0 items-center gap-1 rounded-full px-4 py-2 text-sm ${ativo ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200'}`}>
+      {rotulo}
+      <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+      <select
+        aria-label={k === 'zona' ? 'Região' : k === 'valor' ? 'Faixa de valor' : 'Nota'}
+        className="absolute inset-0 cursor-pointer opacity-0"
+        value={valor}
+        onChange={(e) => onChange(e.target.value as Filtros[K])}
+      >
+        {OPCOES[k].map((o) => (
+          <option key={o.v} value={o.v}>{o.r}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export function Vitrine({ imoveis }: { imoveis: ImovelAnalisado[] }) {
   const [busca, setBusca] = useState('');
-  const [ativos, setAtivos] = useState<string[]>([]);
+  const [filtros, setFiltros] = useState<Filtros>(FILTROS_VAZIOS);
 
   const lista = useMemo(() => {
     const termo = normalizarBairro(busca);
     return imoveis
-      .filter((i) => !termo || normalizarBairro(`${i.bairro} ${i.titulo}`).includes(termo))
-      .filter((i) => ativos.every((id) => FILTROS.find((f) => f.id === id)!.aplica(i)))
+      .filter((i) => !termo || normalizarBairro(`${i.bairro} ${i.titulo} ${i.zona}`).includes(termo))
+      .filter((i) => aplicar(i, filtros))
       .sort((a, b) => b.analise.score - a.analise.score);
-  }, [imoveis, busca, ativos]);
+  }, [imoveis, busca, filtros]);
 
-  const alternar = (id: string) => {
-    registrar('filtro_tocado', { filtro: id, ligado: !ativos.includes(id) });
-    setAtivos((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
+  function mudar<K extends keyof Filtros>(k: K, v: Filtros[K]) {
+    registrar('filtro_usado', { filtro: k, valor: v });
+    setFiltros((f) => ({ ...f, [k]: v }));
+  }
+
+  const limpar = () => {
+    setFiltros(FILTROS_VAZIOS);
+    setBusca('');
   };
 
   return (
@@ -43,20 +62,12 @@ export function Vitrine({ imoveis }: { imoveis: ImovelAnalisado[] }) {
       </div>
 
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        {FILTROS.map((f) => {
-          const on = ativos.includes(f.id);
-          return (
-            <button
-              key={f.id}
-              onClick={() => alternar(f.id)}
-              aria-pressed={on}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm transition ${on ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200'}`}
-            >
-              {f.rotulo}
-              {on && <X className="ml-1.5 inline h-3.5 w-3.5" />}
-            </button>
-          );
-        })}
+        <Pilula k="zona" valor={filtros.zona} onChange={(v) => mudar('zona', v)} />
+        <Pilula k="valor" valor={filtros.valor} onChange={(v) => mudar('valor', v)} />
+        <Pilula k="nota" valor={filtros.nota} onChange={(v) => mudar('nota', v)} />
+        {(!semFiltro(filtros) || busca) && (
+          <button onClick={limpar} className="shrink-0 px-2 text-sm font-medium text-stone-600 underline">Limpar</button>
+        )}
       </div>
 
       <p className="mt-4 text-sm text-stone-500">
@@ -65,16 +76,22 @@ export function Vitrine({ imoveis }: { imoveis: ImovelAnalisado[] }) {
 
       {lista.length ? (
         <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lista.map((i) => (
-            <li key={i.slug}>
-              <CardImovel imovel={i} indice={imoveis.indexOf(i)} />
+          {lista.map((i, n) => (
+            <li key={i.slug} className="contents">
+              <div><CardImovel imovel={i} indice={imoveis.indexOf(i)} /></div>
+              {n === Math.min(1, lista.length - 1) && (
+                <div className="sm:col-span-2 lg:col-span-3"><Alertas filtrosAtuais={filtros} /></div>
+              )}
             </li>
           ))}
         </ul>
       ) : (
-        <div className="mt-6 rounded-3xl bg-white p-6 text-center text-sm text-stone-600 ring-1 ring-stone-200/70">
-          Nenhum imóvel com esses filtros.{' '}
-          <button className="font-medium text-stone-900 underline" onClick={() => { setAtivos([]); setBusca(''); }}>Limpar filtros</button>
+        <div className="mt-6 space-y-4">
+          <div className="rounded-3xl bg-white p-6 text-center text-sm text-stone-600 ring-1 ring-stone-200/70">
+            Nenhum imóvel com esses filtros agora.{' '}
+            <button className="font-medium text-stone-900 underline" onClick={limpar}>Limpar filtros</button>
+          </div>
+          <Alertas filtrosAtuais={filtros} />
         </div>
       )}
     </>

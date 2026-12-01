@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Heart, X } from 'lucide-react';
-import { registrar } from '@/lib/analytics';
+import { definirPessoa, registrar } from '@/lib/analytics';
 import { BotaoEntrar, useSessao } from '../auth';
 import { reaisCurto } from './ui';
 
@@ -24,6 +24,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
     e.preventDefault();
     if (!valido) return;
     // O contato fica registrado no PostHog (evento "interesse_enviado"), de onde sai a lista em planilha.
+    definirPessoa({ whatsapp: dados.whatsapp, name: sessao.nome ?? dados.nome, email: sessao.email, primeira_vez_leilao: dados.primeiraVez });
     registrar('interesse_enviado', {
       imovel: slug,
       titulo,
