@@ -1,17 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BedDouble, Building2, CalendarClock, Car, DoorOpen, ExternalLink, FileText, Hand, Ruler } from 'lucide-react';
-import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug } from '@/data/imoveis';
-import { ROTULO_CURTO, semaforoDoScore } from '@/engine/analisar';
-import { PREMISSAS } from '@/engine/premissas';
-import { brl, num, pct } from '@/engine/formatar';
+import { ArrowLeft, CalendarClock, ChevronRight, DoorOpen, ExternalLink, FileText, Receipt, ScrollText } from 'lucide-react';
+import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug, type ImovelAnalisado } from '@/data/imoveis';
+import { ROTULO_CURTO, semaforoDoScore, type ResultadoAnalise } from '@/engine/analisar';
+import { num, pct } from '@/engine/formatar';
 import { ROTULO_OCUPACAO } from '@/engine/ocupacao';
-import type { Aviso } from '@/engine/tipos';
-import { FotoImovel, SeloSemaforo } from '@/components/vitrine/ui';
+import { PREMISSAS } from '@/engine/premissas';
+import { FotoImovel, SeloSemaforo, reaisCurto } from '@/components/vitrine/ui';
 import { BarraInteresse } from '@/components/vitrine/TenhoInteresse';
 import { LinkRegistrado } from '@/components/LinkRegistrado';
-import { AnaliseCompleta, ChecklistLance, RegistrarVisita, SecaoConta } from '@/components/vitrine/AnaliseCompleta';
+import { AnaliseCompleta, PontosAtencao, RegistrarVisita, SecaoConta } from '@/components/vitrine/AnaliseCompleta';
 
 export function generateStaticParams() {
   return IMOVEIS.map((i) => ({ slug: i.slug }));
@@ -22,344 +21,234 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return i ? { title: i.titulo, description: i.analise.veredito } : {};
 }
 
-const TEXTO_CONDOMINIO: Record<string, string> = {
-  comprador_ate_limite: 'fica com o comprador até 10% do valor de avaliação; a Caixa paga o que passar disso.',
-  comprador_integral: 'fica todo com o comprador.',
-  caixa: 'a Caixa paga.',
-};
-const TEXTO_IPTU: Record<string, string> = {
-  comprador_ate_limite: 'fica com o comprador se for até 10% da avaliação; acima disso, a Caixa paga tudo.',
-  comprador: 'fica com o comprador.',
-  caixa: 'a Caixa paga.',
-};
-
 const corBarra = (s: number) => (s >= 80 ? 'bg-green-600' : s >= 65 ? 'bg-green-400' : s >= 50 ? 'bg-yellow-400' : s >= 35 ? 'bg-orange-400' : 'bg-red-500');
-const ICONE: Record<Aviso['tipo'], string> = { eliminatoria: '🚫', atencao: '⚠️', positiva: '✅' };
+const cartao = 'rounded-3xl bg-white p-5 ring-1 ring-stone-200/70';
 
-const semPrefixo = (v: string) => {
-  const t = v.replace(/^[A-E] — [^:]+: /, '');
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
+/** Uma frase curta que resume o veredito. */
+function manchete(a: ResultadoAnalise, minimo: number) {
+  if (a.eliminatorias.length) return 'Problema grave na matrícula: não dê lance.';
+  if (a.lanceRecomendado === null) return 'Não compensa em nenhum preço.';
+  if (a.lanceRecomendado >= minimo) return `Vale a pena até ${reaisCurto(a.lanceRecomendado)}.`;
+  return 'O preço pedido está acima do que compensa.';
+}
+
+const ddmm = (d: string) => d.slice(0, 5);
+
+/** Linha de "O essencial": ícone, rótulo, valor curto e detalhe ao tocar. */
+function Linha({ Icone, rotulo, valor, alerta, children }: { Icone: typeof DoorOpen; rotulo: string; valor: string; alerta?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${alerta ? 'bg-amber-50 text-amber-700' : 'bg-stone-100 text-stone-700'}`}>
+          <Icone className="h-[18px] w-[18px]" strokeWidth={1.75} />
+        </span>
+        <span className="flex-1 text-sm text-stone-600">{rotulo}</span>
+        <span className={`text-right text-sm font-medium ${alerta ? 'text-amber-800' : 'text-stone-900'}`}>{valor}</span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-stone-400 transition group-open:rotate-90" />
+      </summary>
+      <div className="mb-3 ml-12 rounded-2xl bg-stone-50 p-3 text-xs leading-relaxed text-stone-700">{children}</div>
+    </details>
+  );
+}
+
+function Essencial({ i }: { i: ImovelAnalisado }) {
+  const e = i.entrada;
+  const ocup = e.ocupacao ?? 'nao_informado';
+  const ocupConhecida = ocup !== 'nao_informado' && ocup !== 'ocupado_nao_informado';
+  const d = PREMISSAS.desocupacao.nao_informado;
+  const cond = e.condominioPagoPor ?? 'comprador_ate_limite';
+  const iptu = e.iptuPagoPor ?? 'comprador';
+  const caixaAjuda = cond !== 'comprador_integral' || iptu !== 'comprador';
+  const abertas = (i.pracas ?? []).filter((p) => !p.encerrada);
+  const matriculaOk = e.checklist?.matriculaConferida === 'sim';
+
+  return (
+    <section className={`${cartao} !py-2`}>
+      <Linha Icone={DoorOpen} rotulo="Ocupação" valor={ocupConhecida ? ROTULO_OCUPACAO[ocup] : 'Não informada'} alerta={!ocupConhecida}>
+        {ocupConhecida
+          ? 'Informação do anúncio da Caixa.'
+          : `A Caixa não diz. A conta já considera ${reaisCurto(d.custo.min)} a ${reaisCurto(d.custo.max)} e ${d.meses.min} a ${d.meses.max} meses para desocupar. Para saber: visite, pergunte na portaria ou ao leiloeiro.`}
+      </Linha>
+      <Linha Icone={Receipt} rotulo="Dívidas atrasadas" valor={caixaAjuda ? 'Caixa paga parte' : 'Ficam com você'}>
+        <p>Condomínio: {cond === 'caixa' ? 'a Caixa paga.' : cond === 'comprador_ate_limite' ? 'você paga até 10% da avaliação; a Caixa, o resto.' : 'você paga tudo.'}</p>
+        <p>IPTU: {iptu === 'caixa' ? 'a Caixa paga.' : iptu === 'comprador_ate_limite' ? 'você paga se for até 10% da avaliação.' : 'você paga tudo.'}</p>
+        <p className="mt-1 text-stone-500">O valor não vem no anúncio: consulte a administradora e o IPTU{i.inscricaoImobiliaria ? ` (nº ${i.inscricaoImobiliaria})` : ''}.</p>
+      </Linha>
+      {i.pracas && i.pracas.length > 0 && (
+        <Linha
+          Icone={CalendarClock}
+          rotulo="Disputa"
+          valor={abertas.length > 1 ? `1ª ${ddmm(abertas[0].data)} · 2ª ${ddmm(abertas[1].data)}` : abertas[0] ? ddmm(abertas[0].data) : 'Encerrada'}
+        >
+          <ul className="space-y-1">
+            {i.pracas.map((p) => (
+              <li key={p.nome} className={`flex justify-between ${p.encerrada ? 'text-stone-400 line-through' : ''}`}>
+                <span>{p.nome} · {p.data}</span>
+                <span className="font-medium">{reaisCurto(p.valor)}</span>
+              </li>
+            ))}
+          </ul>
+          {i.pracas.length > 1 && <p className="mt-1 text-stone-500">A nota usa o menor valor ainda disponível.</p>}
+        </Linha>
+      )}
+      <Linha Icone={ScrollText} rotulo="Matrícula" valor={matriculaOk ? 'Conferida' : 'Não conferida'} alerta={!matriculaOk}>
+        {matriculaOk ? 'Lida e sem problemas que impeçam a compra.' : 'Ainda não lemos a matrícula. Ela mostra penhoras, dívidas e processos: confira antes do lance.'}
+      </Linha>
+    </section>
+  );
+}
+
+function PorQue({ a }: { a: ResultadoAnalise }) {
+  return (
+    <section className={cartao}>
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-semibold">Por que {a.semaforo}</h2>
+        <Link href="/como-calculamos" className="text-xs font-medium text-stone-500 underline">Como calculamos</Link>
+      </div>
+      <ul className="mt-4 space-y-4">
+        {a.modulos.map((m) => (
+          <li key={m.id}>
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="font-medium">{m.nome}</span>
+              <span className="text-xs text-stone-500">
+                <span className="font-semibold text-stone-900">{Math.round(m.score)}</span> × {Math.round(m.peso * 100)}% = {(m.score * m.peso).toFixed(1).replace('.', ',')}
+              </span>
+            </div>
+            <div className="mt-1.5 h-2 rounded-full bg-stone-100">
+              <div className={`h-2 rounded-full ${corBarra(m.score)}`} style={{ width: `${Math.max(3, m.score)}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
+        {(() => {
+          const pior = [...a.modulos].sort((x, y) => y.peso * (100 - y.score) - x.peso * (100 - x.score))[0];
+          return <>O que mais pesa: <b>{pior.nome.toLowerCase()}</b>. </>;
+        })()}
+        Soma <b>{num(a.scoreMedia)}</b> = {semaforoDoScore(a.scoreMedia)}
+        {a.eliminatorias.length
+          ? '. Mas há problema eliminatório: vira E.'
+          : a.travaAplicada
+            ? `. Limitado a ${a.semaforo}: o preço pedido não compensa.`
+            : '.'}
+      </p>
+    </section>
+  );
+}
 
 export default async function PaginaImovel({ params }: { params: Promise<{ slug: string }> }) {
   const i = imovelPorSlug((await params).slug);
   if (!i) notFound();
   const a = i.analise;
   const e = i.entrada;
-  const ocup = e.ocupacao ?? 'nao_informado';
-  const ocupacaoConhecida = ocup !== 'nao_informado' && ocup !== 'ocupado_nao_informado';
-  const desocNaoInformado = PREMISSAS.desocupacao.nao_informado;
-  const atencao = a.avisos.filter((x) => x.tipo !== 'positiva');
-  const positivos = a.avisos.filter((x) => x.tipo === 'positiva');
-  const checklist = [
-    ...atencao.filter((x) => x.tipo === 'atencao').map((x) => x.acao),
-    'Leia o edital inteiro, principalmente as regras de pagamento e de despesas.',
-    'Confirme condomínio e IPTU atrasados com a administradora e a Prefeitura.',
-    'Visite o endereço e veja o estado do prédio e da rua.',
-  ].filter((v, n, arr) => arr.indexOf(v) === n);
+  const lim = a.lanceRecomendado;
+  const acimaDoLimite = lim !== null && lim < e.valorMinimo;
+  const numeroCaixa = i.numeroCaixa?.replace(/\D/g, '');
 
   return (
-    <main className="min-h-screen bg-stone-100 pb-40">
+    <main className="min-h-screen bg-stone-100 pb-36">
       <RegistrarVisita slug={i.slug} semaforo={a.semaforo} />
-      <div className="relative mx-auto h-80 max-w-3xl sm:mt-6 sm:overflow-hidden sm:rounded-3xl">
+
+      <div className="relative mx-auto h-72 max-w-3xl sm:mt-6 sm:overflow-hidden sm:rounded-3xl">
         <FotoImovel fotos={i.fotos} titulo={i.titulo} tipo={i.tipo} indice={IMOVEIS.findIndex((x) => x.slug === i.slug)} />
         <Link href="/" aria-label="Voltar para a lista" className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-sm">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <div className="absolute bottom-10 left-4">
-          <SeloSemaforo letra={a.semaforo} rotulo={ROTULO_CURTO[a.semaforo]} />
-        </div>
-        {i.exemplo && <span className="absolute right-4 top-4 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">Imóvel de exemplo</span>}
+        {i.exemplo && <span className="absolute right-4 top-4 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">Exemplo</span>}
       </div>
 
-      <article className="relative mx-auto -mt-6 max-w-3xl space-y-4 rounded-t-3xl bg-stone-100 px-4 pt-6 sm:mt-0">
-        {/* Cabeçalho */}
-        <section>
+      <article className="relative mx-auto -mt-6 max-w-3xl space-y-3 rounded-t-3xl bg-stone-100 px-4 pt-5 sm:mt-0">
+        <header>
           <h1 className="text-2xl font-bold tracking-tight text-stone-900">{i.titulo}</h1>
-          <p className="text-sm text-stone-500">{i.bairro}, {i.cidade}</p>
-          {i.dataDisputa && (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-white">
-              <CalendarClock className="h-3.5 w-3.5" /> Disputa em {i.dataDisputa}
-            </p>
-          )}
-          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs text-stone-600">
-            {[
-              { Icone: Ruler, texto: `${num(e.areaPrivativaM2)} m²` },
-              { Icone: BedDouble, texto: i.quartos === undefined ? '—' : `${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}` },
-              { Icone: Car, texto: i.vagas === undefined ? '—' : `${i.vagas} ${i.vagas === 1 ? 'vaga' : 'vagas'}` },
-              { Icone: Building2, texto: i.tipo },
-            ].map(({ Icone, texto }) => (
-              <div key={texto} className="rounded-2xl bg-white px-1 py-3 ring-1 ring-stone-200/70">
-                <Icone className="mx-auto mb-1 h-5 w-5 text-stone-700" strokeWidth={1.5} />
-                {texto}
-              </div>
-            ))}
-          </div>
-        </section>
+          <p className="mt-0.5 text-sm text-stone-500">
+            {i.bairro} · {num(e.areaPrivativaM2)} m²
+            {i.quartos !== undefined && ` · ${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}`}
+            {i.vagas ? ` · ${i.vagas} ${i.vagas === 1 ? 'vaga' : 'vagas'}` : ''}
+          </p>
+        </header>
 
-        {/* Preço */}
-        <section className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/70">
-            <p className="text-xs text-stone-500">Preço mínimo</p>
-            <p className="text-xl font-semibold">{brl(e.valorMinimo)}</p>
-            <p className="mt-1 text-xs text-green-700">{pct(a.desconto)} abaixo da avaliação</p>
-          </div>
-          <div className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/70">
-            <p className="text-xs text-stone-500">Avaliação da Caixa</p>
-            <p className="text-xl font-semibold">{brl(e.valorAvaliacao)}</p>
-            <p className="mt-1 text-xs text-stone-500">Valor estimado pelo banco</p>
-          </div>
-        </section>
-
-        {/* Ocupação */}
-        <section className={`flex gap-3 rounded-3xl p-4 ring-1 ${ocupacaoConhecida ? 'bg-white ring-stone-200/70' : 'bg-amber-50 ring-amber-200'}`}>
-          <DoorOpen className={`mt-0.5 h-6 w-6 shrink-0 ${ocupacaoConhecida ? 'text-stone-700' : 'text-amber-700'}`} strokeWidth={1.75} />
-          <div className="text-sm">
-            <p className="font-semibold">{ocupacaoConhecida ? ROTULO_OCUPACAO[ocup] : 'A Caixa não informa se o imóvel está ocupado'}</p>
-            {ocupacaoConhecida ? (
-              <p className="mt-0.5 text-stone-600">Informação do anúncio.</p>
-            ) : (
-              <>
-                <p className="mt-0.5 text-stone-700">
-                  Até saber, a conta considera de {brl(desocNaoInformado.custo.min)} a {brl(desocNaoInformado.custo.max)} e de {desocNaoInformado.meses.min} a {desocNaoInformado.meses.max} meses para desocupar (no cenário realista, {brl((desocNaoInformado.custo.min + desocNaoInformado.custo.max) / 2)} e {(desocNaoInformado.meses.min + desocNaoInformado.meses.max) / 2} meses).
-                </p>
-                <p className="mt-1.5 text-stone-700">
-                  <span className="font-medium">Como descobrir:</span> visite o endereço, pergunte na portaria ou a vizinhos, ou pergunte ao leiloeiro antes da disputa.
-                </p>
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* Veredito */}
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+        {/* Resumo */}
+        <section className={cartao}>
           <div className="flex items-center gap-4">
             <SeloSemaforo letra={a.semaforo} rotulo={a.rotulo} tamanho="lg" />
-            <div>
-              <p className="text-xs text-stone-500">Nota {Math.round(a.score)} de 100</p>
-              <p className="text-lg font-semibold leading-snug">{a.rotulo}</p>
+            <div className="min-w-0">
+              <p className="text-lg font-semibold leading-tight">{ROTULO_CURTO[a.semaforo]}</p>
+              <p className="mt-0.5 text-sm text-stone-600">{manchete(a, e.valorMinimo)}</p>
             </div>
           </div>
-          <p className="mt-4 text-[15px] leading-relaxed text-stone-700">{semPrefixo(a.veredito)}</p>
-          {a.travaAplicada && <p className="mt-2 text-xs text-stone-500">Pela média das notas seria {Math.round(a.scoreMedia)}. {a.travaAplicada}</p>}
-          <p className="mt-4 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
-            <span className="font-semibold">Confiança {a.confianca === 'alta' ? 'alta' : a.confianca === 'media' ? 'média' : 'baixa'}.</span> {a.explicacaoConfianca}
-          </p>
-        </section>
-
-        {/* Seu limite */}
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-          <div className="flex items-center gap-2">
-            <Hand className="h-5 w-5 text-stone-700" strokeWidth={1.75} />
-            <h2 className="font-semibold">Seu limite no leilão</h2>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-stone-50 p-3">
+              <p className="text-[11px] text-stone-500">Preço mínimo</p>
+              <p className="text-lg font-bold">{reaisCurto(e.valorMinimo)}</p>
+              <p className="text-[11px] text-stone-500">{pct(a.desconto)} abaixo da avaliação</p>
+            </div>
+            <div className={`rounded-2xl p-3 ${acimaDoLimite || lim === null ? 'bg-amber-50' : 'bg-green-50'}`}>
+              <p className="text-[11px] text-stone-500">Seu limite no leilão</p>
+              <p className={`text-lg font-bold ${acimaDoLimite || lim === null ? 'text-amber-800' : 'text-green-800'}`}>{lim === null ? 'Não dê lance' : reaisCurto(lim)}</p>
+              <p className="text-[11px] text-stone-500">Pare aqui no lance a lance</p>
+            </div>
           </div>
-          {a.lanceRecomendado === null ? (
-            <p className="mt-2 text-sm text-stone-700">Não recomendamos dar lance neste imóvel.</p>
-          ) : (
-            <>
-              <p className="mt-2 text-3xl font-bold tracking-tight">{brl(a.lanceRecomendado)}</p>
-              <p className="mt-2 text-sm text-stone-700">
-                Decida antes e pare aqui. No lance a lance, a vontade de não perder faz muita gente passar do valor e transformar um bom negócio em prejuízo.
-              </p>
-              {a.lanceRecomendado < e.valorMinimo && (
-                <p className="mt-2 rounded-2xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                  O mínimo pedido ({brl(e.valorMinimo)}) já está acima do seu limite. Vale esperar uma nova rodada com preço menor.
-                </p>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* Praças */}
-        {i.pracas && i.pracas.length > 0 && (
-          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-            <h2 className="font-semibold">{i.pracas.length > 1 ? '1ª e 2ª praça' : 'Data da disputa'}</h2>
-            <ul className="mt-3 space-y-2">
-              {i.pracas.map((pr) => {
-                const vale = !pr.encerrada && pr.valor === e.valorMinimo;
-                return (
-                  <li key={pr.nome} className={`flex items-center justify-between rounded-2xl px-3 py-2.5 ${pr.encerrada ? 'bg-stone-50 text-stone-400' : vale ? 'bg-stone-900 text-white' : 'bg-stone-50'}`}>
-                    <div>
-                      <p className="text-sm font-medium">{pr.nome}{pr.encerrada && ' · encerrado'}</p>
-                      <p className={`text-xs ${vale ? 'text-stone-300' : 'text-stone-500'}`}>{pr.data}</p>
-                    </div>
-                    <p className={`text-sm font-semibold ${pr.encerrada ? 'line-through' : ''}`}>{brl(pr.valor)}</p>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-2 text-xs text-stone-500">
-              {i.pracas.length > 1
-                ? 'Na 1ª praça o mínimo costuma ser a avaliação; se ninguém compra, vai para a 2ª com outro mínimo. A análise usa o menor valor ainda disponível (em destaque).'
-                : 'Disputa única: vence a melhor proposta a partir do valor mínimo.'}
-            </p>
-          </section>
-        )}
-
-        {/* Débitos */}
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-          <h2 className="font-semibold">Débitos (condomínio e IPTU)</h2>
-          <ul className="mt-2 space-y-2 text-sm text-stone-700">
-            <li><span className="font-medium">Condomínio atrasado:</span> {TEXTO_CONDOMINIO[e.condominioPagoPor ?? 'comprador_ate_limite']}</li>
-            <li><span className="font-medium">IPTU atrasado:</span> {TEXTO_IPTU[e.iptuPagoPor ?? 'comprador']}</li>
-          </ul>
-          <p className="mt-3 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
-            {e.dividaCondominio !== undefined || e.dividaIptu !== undefined
-              ? `Valor informado: ${[e.dividaCondominio !== undefined && `condomínio ${brl(e.dividaCondominio)}`, e.dividaIptu !== undefined && `IPTU ${brl(e.dividaIptu)}`].filter(Boolean).join(', ')}. Já está na conta.`
-              : `A Caixa não informa o valor das dívidas. Pergunte à administradora do condomínio e consulte o IPTU no site da Prefeitura${i.inscricaoImobiliaria ? ` com o nº ${i.inscricaoImobiliaria}` : ''}.`}
+          <p className="mt-3 text-[11px] text-stone-500">
+            Confiança {a.confianca === 'alta' ? 'alta' : a.confianca === 'media' ? 'média' : 'baixa'}
+            {a.confianca !== 'alta' && ': há itens estimados, veja abaixo'}.
           </p>
         </section>
 
-        {/* Por que */}
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-          <h2 className="font-semibold">Por que essa nota</h2>
-          <ul className="mt-4 space-y-4">
-            {a.modulos.map((m) => (
-              <li key={m.id}>
-                <div className="flex justify-between text-sm">
-                  <span className="font-medium">{m.nome}</span>
-                  <span className="font-semibold">{Math.round(m.score)}</span>
-                </div>
-                <div className="mt-1.5 h-2 rounded-full bg-stone-100">
-                  <div className={`h-2 rounded-full ${corBarra(m.score)}`} style={{ width: `${Math.max(3, m.score)}%` }} />
-                </div>
-                <p className="mt-1.5 text-xs text-stone-600">{m.resumo}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Essencial i={i} />
+        <PorQue a={a} />
 
-        {/* Como chegamos na nota */}
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-          <h2 className="font-semibold">Como chegamos na nota {Math.round(a.score)}</h2>
-          <p className="mt-1 text-xs text-stone-600">Cada parte tem um peso. A nota final é a soma de cada nota vezes o seu peso.</p>
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr className="text-left text-[11px] text-stone-500">
-                <th className="pb-1 font-normal">Parte</th>
-                <th className="pb-1 text-right font-normal">Nota</th>
-                <th className="pb-1 text-right font-normal">Peso</th>
-                <th className="pb-1 text-right font-normal">Pontos</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {a.modulos.map((m) => (
-                <tr key={m.id}>
-                  <td className="py-2">{m.nome}</td>
-                  <td className="py-2 text-right">{Math.round(m.score)}</td>
-                  <td className="py-2 text-right text-stone-500">× {Math.round(m.peso * 100)}%</td>
-                  <td className="py-2 text-right font-medium">{(m.score * m.peso).toFixed(1).replace('.', ',')}</td>
-                </tr>
-              ))}
-              <tr className="font-semibold">
-                <td className="py-2" colSpan={3}>Soma</td>
-                <td className="py-2 text-right">{a.scoreMedia.toFixed(1).replace('.', ',')}</td>
-              </tr>
-            </tbody>
-          </table>
-          {a.eliminatorias.length > 0 ? (
-            <p className="mt-3 rounded-2xl bg-red-50 px-3 py-2 text-xs text-red-800">
-              Mas há um problema eliminatório ({a.eliminatorias.join('; ').toLowerCase()}). Nesse caso a nota vira 0 e o imóvel fica em E, qualquer que seja a soma.
-            </p>
-          ) : a.travaAplicada ? (
-            <p className="mt-3 rounded-2xl bg-stone-50 px-3 py-2 text-xs text-stone-700">
-              A soma daria {semaforoDoScore(a.scoreMedia)}, mas {a.travaAplicada.charAt(0).toLowerCase() + a.travaAplicada.slice(1)} Um imóvel não pode ser bem avaliado se o preço pedido já não compensa.
-            </p>
-          ) : (
-            <p className="mt-3 text-xs text-stone-600">
-              {Math.round(a.score)} pontos cai na faixa {a.semaforo} ({a.rotulo.toLowerCase()}).
-            </p>
-          )}
-          <Link href="/como-calculamos" className="mt-3 inline-flex items-center gap-1 text-sm font-medium underline">
-            Entenda o método completo
-          </Link>
-        </section>
-
-        {/* Documentos */}
-        {i.numeroCaixa && (
-          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-            <h2 className="font-semibold">Edital, matrícula e anúncio</h2>
-            <p className="mt-1 text-sm text-stone-600">
-              O edital (regras da venda) e a matrícula (situação do imóvel no cartório) ficam no anúncio da Caixa, nos links &quot;Baixar edital e anexos&quot; e &quot;Baixar matrícula do imóvel&quot;.
-            </p>
+        {numeroCaixa && (
+          <section className="grid grid-cols-2 gap-2">
             <LinkRegistrado
               evento="documento_aberto"
               dados={{ imovel: i.slug, documento: 'anuncio' }}
-              href={`https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${i.numeroCaixa.replace(/\D/g, '')}`}
+              href={`https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${numeroCaixa}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-sm font-medium text-white"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium ring-1 ring-stone-200"
             >
-              Abrir anúncio na Caixa <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4" /> Anúncio e edital
             </LinkRegistrado>
             <LinkRegistrado
               evento="documento_aberto"
               dados={{ imovel: i.slug, documento: 'matricula' }}
-              href={`https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${i.numeroCaixa.replace(/\D/g, '')}.pdf`}
+              href={`https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${numeroCaixa}.pdf`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-medium text-stone-900 ring-1 ring-stone-300"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium ring-1 ring-stone-200"
             >
-              <FileText className="h-4 w-4" /> Ver matrícula (PDF)
+              <FileText className="h-4 w-4" /> Matrícula
             </LinkRegistrado>
-            <p className="mt-2 text-[11px] text-stone-500">
-              Se não abrir, busque no site da Caixa pelo nº do imóvel <span className="font-medium text-stone-700">{i.numeroCaixa}</span>.
-            </p>
           </section>
         )}
 
-        {/* Sobre */}
-        {i.descricao && (
-          <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-            <h2 className="font-semibold">Sobre o imóvel</h2>
-            <p className="mt-2 text-sm text-stone-700">{i.descricao}</p>
-            {(i.endereco || i.numeroCaixa) && (
-              <dl className="mt-3 space-y-1 text-xs text-stone-600">
-                {i.endereco && <div><dt className="inline font-medium text-stone-800">Endereço: </dt><dd className="inline">{i.endereco}</dd></div>}
-                {i.numeroCaixa && <div><dt className="inline font-medium text-stone-800">Nº do imóvel na Caixa: </dt><dd className="inline">{i.numeroCaixa}</dd></div>}
-              </dl>
-            )}
-            {i.linkAnuncio && (
-              <a href={i.linkAnuncio} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium underline">
-                Ver anúncio original <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            )}
-          </section>
-        )}
-
-        {/* Só para quem entrou */}
         <AnaliseCompleta slug={i.slug}>
-          <div className="space-y-4">
-            {/* Atenção */}
-            {(atencao.length > 0 || positivos.length > 0) && (
-              <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-                <h2 className="font-semibold">Pontos de atenção</h2>
-                <ul className="mt-3 space-y-4">
-                  {[...atencao, ...positivos].map((x) => (
-                    <li key={x.id} className="flex gap-3 text-sm">
-                      <span aria-hidden>{ICONE[x.tipo]}</span>
-                      <div>
-                        <p className="font-medium">{x.titulo}</p>
-                        <p className="text-xs text-stone-600">{x.motivo}</p>
-                        {x.tipo !== 'positiva' && <p className="mt-0.5 text-xs text-stone-900"><span className="font-medium">O que fazer:</span> {x.acao}</p>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+          <div className="space-y-3">
+            <PontosAtencao avisos={a.avisos} slug={i.slug} />
             <SecaoConta a={a} slug={i.slug} />
-            <ChecklistLance slug={i.slug} itens={checklist} />
           </div>
         </AnaliseCompleta>
 
-        <p className="px-1 text-[11px] text-stone-400">
-          Análise automática (premissas versão {a.versaoPremissas}). Não substitui a leitura do edital e da matrícula nem a orientação de um advogado.{' '}
-          <Link href="/como-funciona" className="underline">Como funciona</Link>
+        {(i.descricao || i.endereco) && (
+          <details className={`group ${cartao}`}>
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+              Endereço e descrição
+              <ChevronRight className="h-4 w-4 text-stone-400 transition group-open:rotate-90" />
+            </summary>
+            <div className="mt-3 space-y-2 text-sm text-stone-700">
+              {i.endereco && <p>{i.endereco}</p>}
+              {i.descricao && <p className="text-stone-600">{i.descricao}</p>}
+              {i.numeroCaixa && <p className="text-xs text-stone-500">Nº na Caixa: {i.numeroCaixa}</p>}
+            </div>
+          </details>
+        )}
+
+        <p className="px-1 pt-1 text-[11px] text-stone-400">
+          Análise automática. Não substitui o edital, a matrícula nem um advogado.
         </p>
       </article>
 
-      <BarraInteresse slug={i.slug} titulo={i.titulo} lanceMaximo={a.lanceRecomendado} />
+      <BarraInteresse slug={i.slug} titulo={i.titulo} lanceMaximo={lim} />
     </main>
   );
 }

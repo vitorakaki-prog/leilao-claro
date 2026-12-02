@@ -48,7 +48,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
       <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-3xl bg-white p-3 pl-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-stone-200">
           <div className="min-w-0">
-            <p className="text-[11px] leading-tight text-stone-500">Lance máximo recomendado</p>
+            <p className="text-[11px] leading-tight text-stone-500">Seu limite</p>
             <p className="truncate text-lg font-bold leading-tight text-stone-900">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
           </div>
           {sessao.logado ? botao : <BotaoEntrar origem="tenho_interesse">{botao}</BotaoEntrar>}

@@ -46,56 +46,40 @@ function useInscrito() {
   return inscrito;
 }
 
-/** Sino fixo no topo, com bolinha pulsando e um balão na primeira visita. */
+/** Sino fixo no topo, com bolinha pulsando. Abre o pop-up sozinho uma vez, na primeira visita. */
 export function BotaoSino() {
   const inscrito = useInscrito();
-  const [dica, setDica] = useState(false);
 
   useEffect(() => {
     if (ler(CHAVE_DICA) || ler(CHAVE_INSCRITO)) return;
-    const t = setTimeout(() => setDica(true), 1200);
+    const t = setTimeout(() => {
+      gravar(CHAVE_DICA, '1');
+      abrirAlertas('automatico');
+    }, 6000);
     return () => clearTimeout(t);
   }, []);
 
-  const fecharDica = () => {
-    setDica(false);
-    gravar(CHAVE_DICA, '1');
-  };
-
   return (
-    <div className="relative">
-      <button
-        onClick={() => {
-          fecharDica();
-          abrirAlertas('sino');
-        }}
-        aria-label={inscrito ? 'Alertas ativados' : 'Ativar alertas de oportunidades'}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white shadow-md active:scale-95"
-      >
-        {inscrito ? <BellRing className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
-        {inscrito ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 ring-2 ring-stone-100">
-            <Check className="h-2.5 w-2.5" strokeWidth={3} />
-          </span>
-        ) : (
-          <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-            <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-stone-100" />
-          </span>
-        )}
-      </button>
-
-      {dica && (
-        <div className="absolute right-0 top-14 z-20 w-60 rounded-2xl bg-stone-900 p-3 pr-8 text-sm text-white shadow-lg">
-          <span className="absolute -top-1.5 right-4 h-3 w-3 rotate-45 bg-stone-900" aria-hidden />
-          <button onClick={fecharDica} aria-label="Fechar dica" className="absolute right-2 top-2 text-stone-400">
-            <X className="h-4 w-4" />
-          </button>
-          <p className="font-semibold">Ative os alertas</p>
-          <p className="mt-0.5 text-xs text-stone-300">Seja avisado quando entrar um imóvel bom, sem ficar procurando.</p>
-        </div>
+    <button
+      onClick={() => {
+        gravar(CHAVE_DICA, '1');
+        abrirAlertas('sino');
+      }}
+      aria-label={inscrito ? 'Alertas ativados' : 'Ativar alertas de oportunidades'}
+      className="relative flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white shadow-md active:scale-95"
+    >
+      {inscrito ? <BellRing className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
+      {inscrito ? (
+        <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 ring-2 ring-stone-100">
+          <Check className="h-2.5 w-2.5" strokeWidth={3} />
+        </span>
+      ) : (
+        <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+          <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-stone-100" />
+        </span>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -105,9 +89,9 @@ export function Alertas({ filtrosAtuais }: { filtrosAtuais: Filtros }) {
     <section className="rounded-3xl bg-stone-900 p-5 text-white">
       <div className="flex items-center gap-2">
         <BellRing className="h-5 w-5" />
-        <h2 className="font-semibold">Seja avisado das oportunidades</h2>
+        <h2 className="font-semibold">Receba as oportunidades</h2>
       </div>
-      <p className="mt-1 text-sm text-stone-300">Escolha região, valor e nota. Quando entrar um imóvel assim, a gente te avisa no WhatsApp. Sem ficar procurando edital.</p>
+      <p className="mt-1 text-sm text-stone-300">A gente te avisa no WhatsApp quando entrar um imóvel do seu jeito.</p>
       <button onClick={() => abrirAlertas('cartao', filtrosAtuais)} className="mt-3 rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-stone-900">
         Quero receber alertas
       </button>
@@ -116,9 +100,9 @@ export function Alertas({ filtrosAtuais }: { filtrosAtuais: Filtros }) {
 }
 
 const VANTAGENS = [
-  { Icone: Zap, texto: 'Saiba primeiro quando entrar um imóvel bom' },
-  { Icone: Filter, texto: 'Só o que importa: sua região, faixa de valor e nota' },
-  { Icone: Clock, texto: 'Sem ficar caçando edital: o aviso chega no seu WhatsApp' },
+  { Icone: Zap, texto: 'Saiba antes dos outros' },
+  { Icone: Filter, texto: 'Só sua região, valor e nota' },
+  { Icone: Clock, texto: 'Aviso direto no WhatsApp' },
 ];
 
 /** Pop-up único de alertas. Montado uma vez na página. */
@@ -163,8 +147,8 @@ export function PopupAlertas() {
   if (!aberto) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setAberto(false)}>
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="titulo-alertas">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setAberto(false)}>
+      <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="titulo-alertas">
         <div className="flex items-start justify-between gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-900 text-white">
             <BellRing className="h-6 w-6" />
@@ -185,8 +169,8 @@ export function PopupAlertas() {
           </div>
         ) : (
           <>
-            <h2 id="titulo-alertas" className="mt-4 text-xl font-bold">Fique por dentro das oportunidades</h2>
-            <p className="mt-1 text-sm text-stone-600">Seja o primeiro a saber quando entrar um imóvel de leilão que vale a pena.</p>
+            <h2 id="titulo-alertas" className="mt-4 text-xl font-bold">Não perca a próxima oportunidade</h2>
+            <p className="mt-1 text-sm text-stone-600">A gente te avisa quando entrar um imóvel que vale a pena.</p>
 
             {!sessao.logado ? (
               <>
@@ -201,18 +185,26 @@ export function PopupAlertas() {
                 <BotaoEntrar origem="alertas_popup">
                   <button className="mt-6 w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white">Criar conta grátis e ativar</button>
                 </BotaoEntrar>
-                <p className="mt-2 text-center text-xs text-stone-500">Entre com Google ou e-mail em poucos segundos.</p>
+                <button onClick={() => setAberto(false)} className="mt-2 w-full py-2 text-center text-sm text-stone-500">Agora não</button>
               </>
             ) : (
               <form onSubmit={enviar} className="mt-5 space-y-4">
-                {(['zona', 'valor', 'nota'] as const).map((k) => (
+                <div className="grid grid-cols-2 gap-2">
+                {(['zona', 'nota'] as const).map((k) => (
                   <label key={k} className="block">
-                    <span className="mb-1 block text-xs font-medium text-stone-600">{k === 'zona' ? 'Região' : k === 'valor' ? 'Faixa de valor' : 'Nota'}</span>
-                    <select className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-stone-900" value={pref[k]} onChange={(e) => setPref({ ...pref, [k]: e.target.value })}>
+                    <span className="mb-1 block text-xs font-medium text-stone-600">{k === 'zona' ? 'Região' : 'Nota'}</span>
+                    <select className="w-full rounded-2xl border border-stone-300 bg-white px-3 py-3 text-sm outline-none focus:border-stone-900" value={pref[k]} onChange={(e) => setPref({ ...pref, [k]: e.target.value })}>
                       {OPCOES[k].map((o) => <option key={o.v} value={o.v}>{o.r}</option>)}
                     </select>
                   </label>
                 ))}
+                </div>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-medium text-stone-600">Faixa de valor</span>
+                  <select className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-stone-900" value={pref.valor} onChange={(e) => setPref({ ...pref, valor: e.target.value as Filtros['valor'] })}>
+                    {OPCOES.valor.map((o) => <option key={o.v} value={o.v}>{o.r}</option>)}
+                  </select>
+                </label>
                 {precisaNome && (
                   <label className="block">
                     <span className="mb-1 block text-xs font-medium text-stone-600">Seu nome</span>
@@ -227,7 +219,7 @@ export function PopupAlertas() {
               </form>
             )}
             <p className="mt-3 text-center text-[11px] text-stone-500">
-              Usamos seu WhatsApp só para os alertas e você pode parar quando quiser. <Link href="/privacidade" className="underline">Aviso de privacidade</Link>
+              Só para alertas. Pare quando quiser. <Link href="/privacidade" className="underline">Privacidade</Link>
             </p>
           </>
         )}

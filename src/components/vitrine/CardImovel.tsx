@@ -35,7 +35,7 @@ export function CardImovel({ imovel, indice }: { imovel: ImovelAnalisado; indice
           {imovel.vagas !== undefined && <span className="flex items-center gap-1"><Car className="h-3.5 w-3.5" />{imovel.vagas} {imovel.vagas === 1 ? 'vaga' : 'vagas'}</span>}
         </div>
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-stone-50 px-3 py-2 text-sm">
-          <span className="text-stone-600">Lance máximo recomendado</span>
+          <span className="text-stone-600">Seu limite no leilão</span>
           <span className="font-semibold text-stone-900">{lm === null ? 'não recomendado' : reaisCurto(lm)}</span>
         </div>
       </div>

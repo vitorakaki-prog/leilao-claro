@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Lock } from 'lucide-react';
+import { Check, ChevronDown, Lock } from 'lucide-react';
+import type { Aviso } from '@/engine/tipos';
 import type { ResultadoAnalise } from '@/engine/analisar';
 import { registrar } from '@/lib/analytics';
 import { BotaoEntrar, useSessao } from '../auth';
@@ -38,8 +39,8 @@ export function AnaliseCompleta({ slug, children }: { slug: string; children: Re
       </div>
       <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 px-6 text-center">
         <Lock className="h-6 w-6 text-stone-700" />
-        <p className="mt-2 font-semibold">Veja a análise completa</p>
-        <p className="mt-1 text-sm text-stone-600">Pontos de atenção, a conta linha a linha e o que conferir antes do lance. É grátis.</p>
+        <p className="mt-2 font-semibold">Riscos e conta completa</p>
+        <p className="mt-1 text-sm text-stone-600">Grátis, só entrar com sua conta.</p>
         <BotaoEntrar origem="analise_completa">
           <button className="mt-4 rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">Entrar para ver</button>
         </BotaoEntrar>
@@ -70,36 +71,63 @@ export function SecaoConta({ a, slug }: { a: ResultadoAnalise; slug: string }) {
   );
 }
 
-/** Checklist do que conferir antes do lance. */
-export function ChecklistLance({ itens, slug }: { itens: string[]; slug: string }) {
-  const [feitos, setFeitos] = useState<Record<string, boolean>>({});
-  return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-      <h2 className="font-semibold">Antes de dar o lance</h2>
-      <ul className="mt-3 space-y-3 text-sm">
-        {itens.map((item) => (
-          <li key={item}>
-            <label className="flex gap-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 shrink-0 accent-stone-900"
-                checked={!!feitos[item]}
-                onChange={(e) => {
-                  setFeitos({ ...feitos, [item]: e.target.checked });
-                  if (e.target.checked) registrar('checklist_marcado', { imovel: slug, item });
-                }}
-              />
-              <span className={feitos[item] ? 'text-stone-400 line-through' : ''}>{item}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Registra a visita à página do imóvel com a nota que ele tem. */
 export function RegistrarVisita({ slug, semaforo }: { slug: string; semaforo: string }) {
   useEffect(() => registrar('imovel_visto', { imovel: slug, semaforo }), [slug, semaforo]);
   return null;
+}
+
+/** Pontos de atenção que já são o checklist: marcar quando resolver. */
+export function PontosAtencao({ avisos, slug }: { avisos: Aviso[]; slug: string }) {
+  const [feitos, setFeitos] = useState<Record<string, boolean>>({});
+  const atencao = avisos.filter((x) => x.tipo !== 'positiva');
+  const positivos = avisos.filter((x) => x.tipo === 'positiva');
+  const extras = [
+    { id: 'ler_edital', tipo: 'atencao' as const, titulo: 'Ler o edital inteiro', motivo: '', acao: 'Regras de pagamento e de despesas.' },
+    { id: 'visitar', tipo: 'atencao' as const, titulo: 'Visitar o endereço', motivo: '', acao: 'Estado do prédio, da rua e se há alguém morando.' },
+  ];
+  const itens = [...atencao, ...extras];
+  const feitosN = itens.filter((x) => feitos[x.id]).length;
+  return (
+    <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-semibold">Antes do lance</h2>
+        <span className="text-xs text-stone-500">{feitosN} de {itens.length}</span>
+      </div>
+      {positivos.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {positivos.map((x) => (
+            <span key={x.id} className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800">✓ {x.titulo}</span>
+          ))}
+        </div>
+      )}
+      <ul className="mt-3 divide-y divide-stone-100">
+        {itens.map((x) => {
+          const ok = !!feitos[x.id];
+          return (
+            <li key={x.id}>
+              <label className="flex cursor-pointer gap-3 py-3">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={ok}
+                  onChange={(e) => {
+                    setFeitos({ ...feitos, [x.id]: e.target.checked });
+                    if (e.target.checked) registrar('checklist_marcado', { imovel: slug, item: x.id });
+                  }}
+                />
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ring-1 ${ok ? 'bg-stone-900 ring-stone-900' : x.tipo === 'eliminatoria' ? 'ring-red-400' : 'ring-stone-300'}`}>
+                  {ok && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
+                </span>
+                <span className={ok ? 'text-stone-400 line-through' : ''}>
+                  <span className={`block text-sm font-medium ${x.tipo === 'eliminatoria' && !ok ? 'text-red-700' : ''}`}>{x.titulo}</span>
+                  <span className="block text-xs text-stone-500">{x.acao}</span>
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }

@@ -26,28 +26,28 @@ export default function ComoCalculamos() {
       nome: 'Financeiro',
       peso: PESOS.financeiro,
       pergunta: 'O dinheiro rende mais do que deixar na renda fixa?',
-      como: `Somamos todos os custos (lance, ITBI, cartório, advogado, desocupação, reforma, condomínio e IPTU até vender, corretagem e imposto) e calculamos o lucro ao vender. Comparamos o retorno por ano com a renda fixa depois do IR (${pct(rendaFixa)} hoje). Para valer a pena, pedimos ${pct(exigido)} ao ano: a renda fixa mais 5 pontos pelo risco e pelo trabalho.`,
+      como: `Todos os custos até vender, contra a renda fixa (${pct(rendaFixa)} ao ano depois do IR). Bom a partir de ${pct(exigido)} ao ano.`,
     },
     {
       Icone: Scale,
       nome: 'Jurídico',
       peso: PESOS.juridico,
       pergunta: 'Existe algum problema que pode fazer você perder o imóvel ou o dinheiro?',
-      como: 'Começa em 80 e chega a 100 quando a matrícula foi conferida sem problemas. Perde pontos com leilão judicial, dívidas que ficam com o comprador e penhora ou hipoteca de outro credor.',
+      como: '100 com a matrícula conferida e limpa. Perde pontos com penhora, dívidas e leilão judicial.',
     },
     {
       Icone: DoorOpen,
       nome: 'Ocupação',
       peso: PESOS.ocupacao,
       pergunta: 'Tem alguém morando? Quanto custa e quanto demora para sair?',
-      como: `Vazio vale 100. Ocupado pelo antigo dono, 55. Inquilino, 40. Sem contrato, 20. Invadido, 5. Quando a Caixa não informa, usamos 30 e contamos o custo e o prazo da faixa toda (${d.nao_informado.meses.min} a ${d.nao_informado.meses.max} meses), sem supor nada.`,
+      como: `Vazio 100 · antigo dono 55 · inquilino 40 · não informado 30 · sem contrato 20 · invadido 5.`,
     },
     {
       Icone: MapPin,
       nome: 'Localização',
       peso: PESOS.localizacao,
       pergunta: 'O bairro facilita revender?',
-      como: 'Nota por bairro de São Paulo: bairros mais procurados têm nota maior, porque vendem mais rápido e por um preço mais previsível.',
+      como: 'Bairros mais procurados vendem mais rápido: nota de 20 a 90.',
     },
   ];
 
@@ -58,7 +58,7 @@ export default function ComoCalculamos() {
       </Link>
       <h1 className="mt-4 text-2xl font-bold tracking-tight">Como calculamos a nota</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-stone-700">
-        Cada imóvel recebe uma nota de 0 a 100, formada por quatro perguntas. Cada pergunta tem um peso, e a nota vira uma letra de A a E.
+        Quatro perguntas, cada uma com um peso. A soma vira uma nota de 0 a 100 e uma letra de A a E.
       </p>
 
       <div className="mt-6 space-y-3">
@@ -99,7 +99,7 @@ export default function ComoCalculamos() {
             <h3 className="font-semibold">Problema eliminatório = E</h3>
           </div>
           <p className="mt-1 text-sm text-stone-600">
-            Bem de família, usucapião em andamento, fraude à execução ou penhora trabalhista sem solução: a nota vira 0, mesmo com desconto alto. São problemas que podem tirar o imóvel de você.
+            Usucapião, bem de família, fraude ou penhora trabalhista: podem tirar o imóvel de você.
           </p>
         </Cartao>
         <Cartao>
@@ -108,21 +108,18 @@ export default function ComoCalculamos() {
             <h3 className="font-semibold">Preço que não compensa = no máximo C</h3>
           </div>
           <p className="mt-1 text-sm text-stone-600">
-            Se o preço mínimo já passa do lance máximo recomendado, o imóvel fica no máximo em C. Se no cenário realista ele dá prejuízo, no máximo em D. Um imóvel bom pode ser um mau negócio pelo preço pedido.
+            Imóvel bom pode ser mau negócio pelo preço. Se dá prejuízo, no máximo D.
           </p>
         </Cartao>
       </div>
 
-      <h2 className="mt-8 text-lg font-bold">O que é certeza e o que é estimativa</h2>
+      <h2 className="mt-8 text-lg font-bold">Certeza ou estimativa</h2>
       <p className="mt-2 text-sm text-stone-700">
-        Na conta completa de cada imóvel, cada número tem uma etiqueta: <b>confirmado</b> (está no anúncio), <b>informado</b> (alguém conferiu) ou <b>estimado</b> (média de mercado). Quanto mais estimativas, menor a confiança da análise, e isso aparece ao lado da nota.
-      </p>
-      <p className="mt-3 text-sm text-stone-700">
-        Testamos cada resultado em três cenários: pessimista (vende por 85% da avaliação e custos 30% maiores), realista (95% e 10%) e otimista (105%, custos como previsto).
+        Cada número da conta tem uma etiqueta: <b>confirmado</b>, <b>informado</b> ou <b>estimado</b>. Testamos tudo em três cenários: pessimista, realista e otimista.
       </p>
 
       <p className="mt-8 text-xs text-stone-500">
-        Os valores de referência (custos, prazos, impostos) são revisados com quem trabalha com leilão e mudam conforme aprendemos. A análise não substitui a leitura do edital e da matrícula nem a orientação de um advogado.
+        Não substitui o edital, a matrícula nem um advogado.
       </p>
     </main>
   );
