@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CalendarClock, ChevronRight, DoorOpen, ExternalLink, FileText, Receipt, ScrollText } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ChevronRight, DoorOpen, FileText, Receipt, ScrollText } from 'lucide-react';
 import { IMOVEIS_PUBLICADOS as IMOVEIS, imovelPorSlug, type ImovelAnalisado } from '@/data/imoveis';
 import { ROTULO_CURTO, semaforoDoScore, type ResultadoAnalise } from '@/engine/analisar';
 import { num, pct } from '@/engine/formatar';
@@ -56,9 +56,6 @@ function Essencial({ i }: { i: ImovelAnalisado }) {
   const ocup = e.ocupacao ?? 'nao_informado';
   const ocupConhecida = ocup !== 'nao_informado' && ocup !== 'ocupado_nao_informado';
   const d = PREMISSAS.desocupacao.nao_informado;
-  const cond = e.condominioPagoPor ?? 'comprador_ate_limite';
-  const iptu = e.iptuPagoPor ?? 'comprador';
-  const caixaAjuda = cond !== 'comprador_integral' || iptu !== 'comprador';
   const abertas = (i.pracas ?? []).filter((p) => !p.encerrada);
   const matriculaOk = e.checklist?.matriculaConferida === 'sim';
 
@@ -68,11 +65,6 @@ function Essencial({ i }: { i: ImovelAnalisado }) {
         {ocupConhecida
           ? 'Informação do anúncio da Caixa.'
           : `A Caixa não diz. A conta já considera ${reaisCurto(d.custo.min)} a ${reaisCurto(d.custo.max)} e ${d.meses.min} a ${d.meses.max} meses para desocupar. Para saber: visite, pergunte na portaria ou ao leiloeiro.`}
-      </Linha>
-      <Linha Icone={Receipt} rotulo="Dívidas atrasadas" valor={caixaAjuda ? 'Caixa paga parte' : 'Ficam com você'}>
-        <p>Condomínio: {cond === 'caixa' ? 'a Caixa paga.' : cond === 'comprador_ate_limite' ? 'você paga até 10% da avaliação; a Caixa, o resto.' : 'você paga tudo.'}</p>
-        <p>IPTU: {iptu === 'caixa' ? 'a Caixa paga.' : iptu === 'comprador_ate_limite' ? 'você paga se for até 10% da avaliação.' : 'você paga tudo.'}</p>
-        <p className="mt-1 text-stone-500">O valor não vem no anúncio: consulte a administradora e o IPTU{i.inscricaoImobiliaria ? ` (nº ${i.inscricaoImobiliaria})` : ''}.</p>
       </Linha>
       {i.pracas && i.pracas.length > 0 && (
         <Linha
@@ -94,6 +86,116 @@ function Essencial({ i }: { i: ImovelAnalisado }) {
       <Linha Icone={ScrollText} rotulo="Matrícula" valor={matriculaOk ? 'Conferida' : 'Não conferida'} alerta={!matriculaOk}>
         {matriculaOk ? 'Lida e sem problemas que impeçam a compra.' : 'Ainda não lemos a matrícula. Ela mostra penhoras, dívidas e processos: confira antes do lance.'}
       </Linha>
+    </section>
+  );
+}
+
+const CERTIDAO_IPTU = 'https://prefeitura.sp.gov.br/fazenda/w/servicos/certidoes/2407';
+
+function Documentos({ i }: { i: ImovelAnalisado }) {
+  const numero = i.numeroCaixa?.replace(/\D/g, '');
+  if (!numero) return null;
+  const botoes = [
+    {
+      Icone: FileText,
+      rotulo: 'Edital',
+      sub: 'Regras da venda',
+      href: i.linkEdital ?? `https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${numero}`,
+      doc: 'edital',
+    },
+    { Icone: ScrollText, rotulo: 'Matrícula', sub: 'Dono, penhoras', href: `https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${numero}.pdf`, doc: 'matricula' },
+    { Icone: Receipt, rotulo: 'IPTU', sub: 'Dívida na Prefeitura', href: CERTIDAO_IPTU, doc: 'iptu' },
+  ];
+  return (
+    <section className={cartao}>
+      <h2 className="font-semibold">Documentos</h2>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {botoes.map(({ Icone, rotulo, sub, href, doc }) => (
+          <LinkRegistrado
+            key={doc}
+            evento="documento_aberto"
+            dados={{ imovel: i.slug, documento: doc }}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center rounded-2xl bg-stone-50 px-1 py-3 text-center ring-1 ring-stone-200 active:bg-stone-100"
+          >
+            <Icone className="h-6 w-6 text-stone-800" strokeWidth={1.5} />
+            <span className="mt-1.5 text-sm font-semibold">{rotulo}</span>
+            <span className="text-[10px] leading-tight text-stone-500">{sub}</span>
+          </LinkRegistrado>
+        ))}
+      </div>
+      {!i.linkEdital && <p className="mt-2 text-[11px] text-stone-500">O edital abre no anúncio da Caixa, em &quot;Baixar edital e anexos&quot;.</p>}
+    </section>
+  );
+}
+
+type RegraDivida = 'comprador_ate_limite' | 'comprador_integral' | 'comprador' | 'caixa';
+
+function Dividas({ i }: { i: ImovelAnalisado }) {
+  const e = i.entrada;
+  const teto = e.valorAvaliacao * PREMISSAS.limiteCondominioCompradorSobreAvaliacao;
+  const itens: { nome: string; regra: RegraDivida; valor?: number; comoSaber: React.ReactNode }[] = [
+    {
+      nome: 'Condomínio',
+      regra: e.condominioPagoPor ?? 'comprador_ate_limite',
+      valor: e.dividaCondominio,
+      comoSaber: <>Peça à administradora do prédio ou ao leiloeiro o valor atualizado.</>,
+    },
+    {
+      nome: 'IPTU',
+      regra: e.iptuPagoPor ?? 'comprador',
+      valor: e.dividaIptu,
+      comoSaber: (
+        <>
+          Tire a certidão de débitos no site da Prefeitura com o nº {i.inscricaoImobiliaria ? <b className="select-all">{i.inscricaoImobiliaria}</b> : 'do IPTU (no anúncio)'}. É grátis.
+        </>
+      ),
+    },
+  ];
+  const quem = (r: RegraDivida) =>
+    r === 'caixa' ? 'A Caixa paga' : r === 'comprador_ate_limite' ? 'Você paga até 10% da avaliação' : 'Você paga tudo';
+  const piorCaso = (r: RegraDivida) => (r === 'caixa' ? 0 : r === 'comprador_ate_limite' ? teto : null);
+
+  return (
+    <section className={cartao}>
+      <div className="flex items-center gap-2">
+        <Receipt className="h-5 w-5 text-stone-700" strokeWidth={1.75} />
+        <h2 className="font-semibold">Dívidas do imóvel</h2>
+      </div>
+      <ul className="mt-3 space-y-3">
+        {itens.map((d) => {
+          const pc = piorCaso(d.regra);
+          const conhecida = d.valor !== undefined;
+          return (
+            <li key={d.nome} className="rounded-2xl bg-stone-50 p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold">{d.nome} atrasado</p>
+                <p className={`text-xs font-medium ${d.regra === 'caixa' ? 'text-green-700' : pc === null ? 'text-red-700' : 'text-amber-800'}`}>{quem(d.regra)}</p>
+              </div>
+              <dl className="mt-2 space-y-1 text-xs">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-stone-500">Valor da dívida</dt>
+                  <dd className="font-medium">{conhecida ? reaisCurto(d.valor!) : 'Não informado'}</dd>
+                </div>
+                {d.regra !== 'caixa' && (
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-stone-500">No pior caso você paga</dt>
+                    <dd className={`font-medium ${pc === null ? 'text-red-700' : ''}`}>{pc === null ? 'Sem limite' : `até ${reaisCurto(pc)}`}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <dt className="text-stone-500">Já está na conta?</dt>
+                  <dd className="font-medium">{d.regra === 'caixa' ? 'Não precisa' : conhecida ? 'Sim' : 'Não, falta o valor'}</dd>
+                </div>
+              </dl>
+              {d.regra !== 'caixa' && !conhecida && <p className="mt-2 text-xs text-stone-700"><b>Como saber:</b> {d.comoSaber}</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-[11px] text-stone-500">A regra oficial está no edital. Descubra os valores antes do lance: dívida sem limite pode virar prejuízo.</p>
     </section>
   );
 }
@@ -143,7 +245,6 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
   const e = i.entrada;
   const lim = a.lanceRecomendado;
   const acimaDoLimite = lim !== null && lim < e.valorMinimo;
-  const numeroCaixa = i.numeroCaixa?.replace(/\D/g, '');
 
   return (
     <main className="min-h-screen bg-stone-100 pb-36">
@@ -194,33 +295,10 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
           </p>
         </section>
 
+        <Documentos i={i} />
         <Essencial i={i} />
+        <Dividas i={i} />
         <PorQue a={a} />
-
-        {numeroCaixa && (
-          <section className="grid grid-cols-2 gap-2">
-            <LinkRegistrado
-              evento="documento_aberto"
-              dados={{ imovel: i.slug, documento: 'anuncio' }}
-              href={`https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=${numeroCaixa}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium ring-1 ring-stone-200"
-            >
-              <ExternalLink className="h-4 w-4" /> Anúncio e edital
-            </LinkRegistrado>
-            <LinkRegistrado
-              evento="documento_aberto"
-              dados={{ imovel: i.slug, documento: 'matricula' }}
-              href={`https://venda-imoveis.caixa.gov.br/editais/matricula/SP/${numeroCaixa}.pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium ring-1 ring-stone-200"
-            >
-              <FileText className="h-4 w-4" /> Matrícula
-            </LinkRegistrado>
-          </section>
-        )}
 
         <AnaliseCompleta slug={i.slug}>
           <div className="space-y-3">

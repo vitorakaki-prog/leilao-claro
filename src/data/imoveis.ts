@@ -30,6 +30,8 @@ export interface Imovel {
   fotos: string[];
   descricao?: string;
   linkAnuncio?: string;
+  /** Link direto do PDF do edital, quando conhecido (senão, o botão abre o anúncio). */
+  linkEdital?: string;
   /** Endereço completo como no anúncio. */
   endereco?: string;
   /** Número do imóvel na Caixa, para achar o anúncio. */
