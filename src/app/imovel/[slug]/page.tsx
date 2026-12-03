@@ -43,7 +43,7 @@ function Linha({ Icone, rotulo, valor, alerta, children }: { Icone: typeof DoorO
           <Icone className="h-[18px] w-[18px]" strokeWidth={1.75} />
         </span>
         <span className="flex-1 text-sm text-stone-600">{rotulo}</span>
-        <span className={`text-right text-sm font-medium ${alerta ? 'text-amber-800' : 'text-stone-900'}`}>{valor}</span>
+        <span className={`text-right text-sm font-medium ${alerta ? 'text-amber-800' : 'text-marca'}`}>{valor}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-stone-400 transition group-open:rotate-90" />
       </summary>
       <div className="mb-3 ml-12 rounded-2xl bg-stone-50 p-3 text-xs leading-relaxed text-stone-700">{children}</div>
@@ -213,7 +213,7 @@ function PorQue({ a }: { a: ResultadoAnalise }) {
             <div className="flex items-baseline justify-between text-sm">
               <span className="font-medium">{m.nome}</span>
               <span className="text-xs text-stone-500">
-                <span className="font-semibold text-stone-900">{Math.round(m.score)}</span> × {Math.round(m.peso * 100)}% = {(m.score * m.peso).toFixed(1).replace('.', ',')}
+                <span className="font-semibold text-marca">{Math.round(m.score)}</span> × {Math.round(m.peso * 100)}% = {(m.score * m.peso).toFixed(1).replace('.', ',')}
               </span>
             </div>
             <div className="mt-1.5 h-2 rounded-full bg-stone-100">
@@ -260,7 +260,7 @@ export default async function PaginaImovel({ params }: { params: Promise<{ slug:
 
       <article className="relative mx-auto -mt-6 max-w-3xl space-y-3 rounded-t-3xl bg-stone-100 px-4 pt-5 sm:mt-0">
         <header>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">{i.titulo}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-marca">{i.titulo}</h1>
           <p className="mt-0.5 text-sm text-stone-500">
             {i.bairro} · {num(e.areaPrivativaM2)} m²
             {i.quartos !== undefined && ` · ${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}`}

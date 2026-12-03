@@ -120,7 +120,7 @@ export default function Pagina() {
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:pt-10 lg:pb-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">LeilãoClaro</h1>
+          <h1 className="text-2xl font-bold tracking-tight">O Leiloeiro</h1>
           <p className="text-sm text-slate-600">Cole o anúncio de um imóvel da Caixa e veja se vale a pena, com o porquê de cada número.</p>
         </div>
         <div className="flex flex-wrap gap-2">

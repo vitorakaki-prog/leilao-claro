@@ -42,7 +42,7 @@ export function AnaliseCompleta({ slug, children }: { slug: string; children: Re
         <p className="mt-2 font-semibold">Riscos e conta completa</p>
         <p className="mt-1 text-sm text-stone-600">Grátis, só entrar com sua conta.</p>
         <BotaoEntrar origem="analise_completa">
-          <button className="mt-4 rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white">Entrar para ver</button>
+          <button className="mt-4 rounded-full bg-marca px-6 py-3 text-sm font-medium text-white">Entrar para ver</button>
         </BotaoEntrar>
         <p className="mt-2 text-[11px] text-stone-500">
           Ao entrar, você concorda com o <Link href="/privacidade" className="underline">aviso de privacidade</Link>.
@@ -116,7 +116,7 @@ export function PontosAtencao({ avisos, slug }: { avisos: Aviso[]; slug: string 
                     if (e.target.checked) registrar('checklist_marcado', { imovel: slug, item: x.id });
                   }}
                 />
-                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ring-1 ${ok ? 'bg-stone-900 ring-stone-900' : x.tipo === 'eliminatoria' ? 'ring-red-400' : 'ring-stone-300'}`}>
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ring-1 ${ok ? 'bg-marca ring-marca' : x.tipo === 'eliminatoria' ? 'ring-red-400' : 'ring-stone-300'}`}>
                   {ok && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
                 </span>
                 <span className={ok ? 'text-stone-400 line-through' : ''}>

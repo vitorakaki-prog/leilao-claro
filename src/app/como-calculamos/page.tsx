@@ -69,7 +69,7 @@ export default function ComoCalculamos() {
                 <Icone className="h-5 w-5 text-stone-700" strokeWidth={1.75} />
                 <h2 className="font-semibold">{nome}</h2>
               </div>
-              <span className="rounded-full bg-stone-900 px-2.5 py-1 text-xs font-semibold text-white">{Math.round(peso * 100)}% da nota</span>
+              <span className="rounded-full bg-marca px-2.5 py-1 text-xs font-semibold text-white">{Math.round(peso * 100)}% da nota</span>
             </div>
             <p className="mt-2 text-sm font-medium text-stone-800">{pergunta}</p>
             <p className="mt-1 text-sm text-stone-600">{como}</p>

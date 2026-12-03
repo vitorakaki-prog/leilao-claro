@@ -19,7 +19,7 @@ export function SeloSemaforo({ letra, rotulo, tamanho = 'md' }: { letra: Semafor
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1 pr-3 text-xs font-medium text-stone-900 shadow-sm backdrop-blur">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1 pr-3 text-xs font-medium text-marca shadow-sm backdrop-blur">
       <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${c.fundo} ${c.texto}`}>{letra}</span>
       {rotulo}
     </span>

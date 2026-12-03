@@ -66,7 +66,7 @@ export function MenuConta() {
   if (s.logado) return <UserButton />;
   return (
     <BotaoEntrar origem="cabecalho">
-      <button className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white">Entrar</button>
+      <button className="rounded-full bg-marca px-4 py-2 text-sm font-medium text-white">Entrar</button>
     </BotaoEntrar>
   );
 }

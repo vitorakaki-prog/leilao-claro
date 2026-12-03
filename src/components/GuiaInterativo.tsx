@@ -151,7 +151,7 @@ const PASSOS: Passo[] = [
           <p className="text-[10px] text-stone-500">Lance máximo recomendado</p>
           <p className="font-bold">R$ 206 mil</p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-2xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white">
+        <span className="flex items-center gap-1.5 rounded-2xl bg-marca px-4 py-2.5 text-sm font-semibold text-white">
           <Heart className="h-4 w-4" /> Tenho interesse
         </span>
       </Caixa>
@@ -183,7 +183,7 @@ export function GuiaInterativo() {
     >
       <div className="flex gap-1.5" aria-label={`Passo ${n + 1} de ${PASSOS.length}`}>
         {PASSOS.map((p, i) => (
-          <button key={p.titulo} onClick={() => ir(i)} aria-label={`Ir para o passo ${i + 1}: ${p.titulo}`} className={`h-1.5 flex-1 rounded-full transition ${i <= n ? 'bg-stone-900' : 'bg-stone-300'}`} />
+          <button key={p.titulo} onClick={() => ir(i)} aria-label={`Ir para o passo ${i + 1}: ${p.titulo}`} className={`h-1.5 flex-1 rounded-full transition ${i <= n ? 'bg-marca' : 'bg-stone-300'}`} />
         ))}
       </div>
 
@@ -200,11 +200,11 @@ export function GuiaInterativo() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         {ultimo ? (
-          <Link href="/" onClick={() => registrar('guia_concluido')} className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-stone-900 text-[15px] font-semibold text-white">
+          <Link href="/" onClick={() => registrar('guia_concluido')} className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-marca text-[15px] font-semibold text-white">
             Ver imóveis
           </Link>
         ) : (
-          <button onClick={() => ir(n + 1)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-stone-900 text-[15px] font-semibold text-white">
+          <button onClick={() => ir(n + 1)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-marca text-[15px] font-semibold text-white">
             Próximo <ArrowRight className="h-4 w-4" />
           </button>
         )}

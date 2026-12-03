@@ -23,10 +23,10 @@ export default function Inicio() {
       </header>
 
       <section className="mt-6">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-stone-900 sm:text-4xl">Imóveis de leilão já analisados</h1>
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-marca sm:text-4xl">Imóveis de leilão já analisados</h1>
         <p className="mt-2 max-w-xl text-sm text-stone-600">
           Nota de A a E e até quanto pagar.{' '}
-          <Link href="/como-calculamos" className="font-medium text-stone-900 underline">Como calculamos</Link>
+          <Link href="/como-calculamos" className="font-medium text-marca underline">Como calculamos</Link>
         </p>
       </section>
 

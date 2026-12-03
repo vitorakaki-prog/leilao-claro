@@ -37,7 +37,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
   }
 
   const botao = (
-    <button onClick={sessao.logado ? abrir : undefined} className="flex shrink-0 items-center gap-2 rounded-2xl bg-stone-900 px-5 py-3.5 text-[15px] font-semibold text-white shadow-sm active:scale-[0.98]">
+    <button onClick={sessao.logado ? abrir : undefined} className="flex shrink-0 items-center gap-2 rounded-2xl bg-marca px-5 py-3.5 text-[15px] font-semibold text-white shadow-sm active:scale-[0.98]">
       <Heart className="h-4 w-4" />
       Tenho interesse
     </button>
@@ -49,7 +49,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-3xl bg-white p-3 pl-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-stone-200">
           <div className="min-w-0">
             <p className="text-[11px] leading-tight text-stone-500">Seu limite</p>
-            <p className="truncate text-lg font-bold leading-tight text-stone-900">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
+            <p className="truncate text-lg font-bold leading-tight text-marca">{lanceMaximo === null ? 'Não recomendado' : reaisCurto(lanceMaximo)}</p>
           </div>
           {sessao.logado ? botao : <BotaoEntrar origem="tenho_interesse">{botao}</BotaoEntrar>}
         </div>
@@ -66,7 +66,7 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
               <div className="mt-4 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
                 <p className="mt-3 text-sm text-stone-600">Vamos te chamar no WhatsApp para conversar sobre o {titulo.toLowerCase()} e os próximos passos.</p>
-                <button onClick={() => setAberto(false)} className="mt-5 w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white">Voltar ao imóvel</button>
+                <button onClick={() => setAberto(false)} className="mt-5 w-full rounded-full bg-marca py-3 text-sm font-medium text-white">Voltar ao imóvel</button>
               </div>
             ) : (
               <form onSubmit={enviar} className="mt-4 space-y-4">
@@ -76,25 +76,25 @@ export function BarraInteresse({ slug, titulo, lanceMaximo }: { slug: string; ti
                 {precisaNome && (
                   <label className="block">
                     <span className="mb-1 block text-xs font-medium text-stone-600">Seu nome</span>
-                    <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} autoComplete="name" />
+                    <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-marca" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} autoComplete="name" />
                   </label>
                 )}
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-stone-600">WhatsApp com DDD</span>
-                  <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" inputMode="tel" placeholder="(11) 99999-9999" value={dados.whatsapp} onChange={(e) => setDados({ ...dados, whatsapp: e.target.value })} autoComplete="tel" />
+                  <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-marca" inputMode="tel" placeholder="(11) 99999-9999" value={dados.whatsapp} onChange={(e) => setDados({ ...dados, whatsapp: e.target.value })} autoComplete="tel" />
                 </label>
                 <fieldset>
                   <legend className="mb-2 text-xs font-medium text-stone-600">É sua primeira vez em leilão?</legend>
                   <div className="grid grid-cols-2 gap-2">
                     {['Sim', 'Não'].map((op) => (
                       <button type="button" key={op} onClick={() => setDados({ ...dados, primeiraVez: op })} aria-pressed={dados.primeiraVez === op}
-                        className={`rounded-2xl py-3 text-sm ${dados.primeiraVez === op ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700'}`}>
+                        className={`rounded-2xl py-3 text-sm ${dados.primeiraVez === op ? 'bg-marca text-white' : 'bg-stone-100 text-stone-700'}`}>
                         {op}
                       </button>
                     ))}
                   </div>
                 </fieldset>
-                <button type="submit" disabled={!valido} className="w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-40">
+                <button type="submit" disabled={!valido} className="w-full rounded-full bg-marca py-3 text-sm font-medium text-white disabled:opacity-40">
                   Receber análise completa e acompanhamento
                 </button>
                 <p className="text-center text-[11px] text-stone-500">

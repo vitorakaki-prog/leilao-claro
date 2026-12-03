@@ -5,7 +5,7 @@ import { GuiaInterativo } from '@/components/GuiaInterativo';
 
 export const metadata: Metadata = {
   title: 'Como funciona',
-  description: 'Como comprar um imóvel de leilão, passo a passo, e como o LeilãoClaro ajuda.',
+  description: 'Como comprar um imóvel de leilão, passo a passo, e como O Leiloeiro ajuda.',
 };
 
 const GLOSSARIO: [string, string][] = [

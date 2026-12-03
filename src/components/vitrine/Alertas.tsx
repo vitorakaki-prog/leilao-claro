@@ -66,7 +66,7 @@ export function BotaoSino() {
         abrirAlertas('sino');
       }}
       aria-label={inscrito ? 'Alertas ativados' : 'Ativar alertas de oportunidades'}
-      className="relative flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white shadow-md active:scale-95"
+      className="relative flex h-11 w-11 items-center justify-center rounded-full bg-marca text-white shadow-md active:scale-95"
     >
       {inscrito ? <BellRing className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
       {inscrito ? (
@@ -86,13 +86,13 @@ export function BotaoSino() {
 /** Cartão da vitrine que abre o mesmo pop-up. */
 export function Alertas({ filtrosAtuais }: { filtrosAtuais: Filtros }) {
   return (
-    <section className="rounded-3xl bg-stone-900 p-5 text-white">
+    <section className="rounded-3xl bg-marca p-5 text-white">
       <div className="flex items-center gap-2">
         <BellRing className="h-5 w-5" />
         <h2 className="font-semibold">Receba as oportunidades</h2>
       </div>
       <p className="mt-1 text-sm text-stone-300">A gente te avisa no WhatsApp quando entrar um imóvel do seu jeito.</p>
-      <button onClick={() => abrirAlertas('cartao', filtrosAtuais)} className="mt-3 rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-stone-900">
+      <button onClick={() => abrirAlertas('cartao', filtrosAtuais)} className="mt-3 rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-marca">
         Quero receber alertas
       </button>
     </section>
@@ -150,7 +150,7 @@ export function PopupAlertas() {
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" onClick={() => setAberto(false)}>
       <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="titulo-alertas">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-900 text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-marca text-white">
             <BellRing className="h-6 w-6" />
           </div>
           <button onClick={() => setAberto(false)} aria-label="Fechar" className="rounded-full p-1 text-stone-500"><X className="h-5 w-5" /></button>
@@ -165,7 +165,7 @@ export function PopupAlertas() {
                 {semFiltro(pref) ? 'Você vai receber todas as oportunidades novas' : `Você vai receber: ${[rotulo('zona', pref.zona), rotulo('valor', pref.valor), rotulo('nota', pref.nota)].join(' · ')}`}, no WhatsApp {whatsapp}.
               </p>
             </div>
-            <button onClick={() => setAberto(false)} className="mt-5 w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white">Voltar aos imóveis</button>
+            <button onClick={() => setAberto(false)} className="mt-5 w-full rounded-full bg-marca py-3 text-sm font-medium text-white">Voltar aos imóveis</button>
           </div>
         ) : (
           <>
@@ -183,7 +183,7 @@ export function PopupAlertas() {
                   ))}
                 </ul>
                 <BotaoEntrar origem="alertas_popup">
-                  <button className="mt-6 w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white">Criar conta grátis e ativar</button>
+                  <button className="mt-6 w-full rounded-full bg-marca py-3.5 text-sm font-semibold text-white">Criar conta grátis e ativar</button>
                 </BotaoEntrar>
                 <button onClick={() => setAberto(false)} className="mt-2 w-full py-2 text-center text-sm text-stone-500">Agora não</button>
               </>
@@ -193,7 +193,7 @@ export function PopupAlertas() {
                 {(['zona', 'nota'] as const).map((k) => (
                   <label key={k} className="block">
                     <span className="mb-1 block text-xs font-medium text-stone-600">{k === 'zona' ? 'Região' : 'Nota'}</span>
-                    <select className="w-full rounded-2xl border border-stone-300 bg-white px-3 py-3 text-sm outline-none focus:border-stone-900" value={pref[k]} onChange={(e) => setPref({ ...pref, [k]: e.target.value })}>
+                    <select className="w-full rounded-2xl border border-stone-300 bg-white px-3 py-3 text-sm outline-none focus:border-marca" value={pref[k]} onChange={(e) => setPref({ ...pref, [k]: e.target.value })}>
                       {OPCOES[k].map((o) => <option key={o.v} value={o.v}>{o.r}</option>)}
                     </select>
                   </label>
@@ -201,21 +201,21 @@ export function PopupAlertas() {
                 </div>
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-stone-600">Faixa de valor</span>
-                  <select className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-stone-900" value={pref.valor} onChange={(e) => setPref({ ...pref, valor: e.target.value as Filtros['valor'] })}>
+                  <select className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-marca" value={pref.valor} onChange={(e) => setPref({ ...pref, valor: e.target.value as Filtros['valor'] })}>
                     {OPCOES.valor.map((o) => <option key={o.v} value={o.v}>{o.r}</option>)}
                   </select>
                 </label>
                 {precisaNome && (
                   <label className="block">
                     <span className="mb-1 block text-xs font-medium text-stone-600">Seu nome</span>
-                    <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />
+                    <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-marca" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />
                   </label>
                 )}
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-stone-600">WhatsApp com DDD</span>
-                  <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-900" inputMode="tel" placeholder="(11) 99999-9999" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} autoComplete="tel" />
+                  <input className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-marca" inputMode="tel" placeholder="(11) 99999-9999" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} autoComplete="tel" />
                 </label>
-                <button type="submit" disabled={!valido} className="w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white disabled:opacity-40">Ativar alertas</button>
+                <button type="submit" disabled={!valido} className="w-full rounded-full bg-marca py-3.5 text-sm font-semibold text-white disabled:opacity-40">Ativar alertas</button>
               </form>
             )}
             <p className="mt-3 text-center text-[11px] text-stone-500">

@@ -14,7 +14,7 @@ function Pilula<K extends keyof Filtros>({ k, valor, onChange }: { k: K; valor: 
   const ativo = valor !== FILTROS_VAZIOS[k];
   const rotulo = OPCOES[k].find((o) => o.v === valor)!.r;
   return (
-    <label className={`relative flex shrink-0 items-center gap-1 rounded-full px-4 py-2 text-sm ${ativo ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200'}`}>
+    <label className={`relative flex shrink-0 items-center gap-1 rounded-full px-4 py-2 text-sm ${ativo ? 'bg-marca text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200'}`}>
       {rotulo}
       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
       <select
@@ -89,7 +89,7 @@ export function Vitrine({ imoveis }: { imoveis: ImovelAnalisado[] }) {
         <div className="mt-6 space-y-4">
           <div className="rounded-3xl bg-white p-6 text-center text-sm text-stone-600 ring-1 ring-stone-200/70">
             Nenhum imóvel com esses filtros agora.{' '}
-            <button className="font-medium text-stone-900 underline" onClick={limpar}>Limpar filtros</button>
+            <button className="font-medium text-marca underline" onClick={limpar}>Limpar filtros</button>
           </div>
           <Alertas filtrosAtuais={filtros} />
         </div>
